@@ -1588,3 +1588,63 @@
     }
 }
  
+/* ЛР9. Статистика, повідомлення про результат і виділення знайденого */
+@layer components {
+ 
+    .stats {
+        margin-block: 0 var(--space-m);
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+    }
+ 
+    .stats__title {
+        margin: 0 0 var(--space-s);
+        font-size: 1.1rem;
+    }
+ 
+    .stats__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+        gap: var(--space-s) var(--space-m);
+        margin: 0;
+    }
+ 
+    .stats__term {
+        color: var(--color-text-muted);
+        font-size: 0.85rem;
+    }
+ 
+    .stats__value {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+ 
+    .catalog__status {
+        margin: 0 0 var(--space-m);
+        color: var(--color-text-muted);
+        font-weight: 600;
+    }
+ 
+    /* жовте тло й темний текст дають контраст понад 4.5 : 1 в обох темах */
+    mark {
+        padding-inline: 0.1em;
+        border-radius: 0.2em;
+        background: #ffe08a;
+        color: #183447;
+    }
+ 
+    .catalog__empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-m);
+    }
+ 
+    .catalog__empty-text {
+        margin: 0;
+    }
+}
+ 
