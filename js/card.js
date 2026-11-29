@@ -6,11 +6,13 @@ import {
     formatMonth,
     formatPrice,
 } from './format.js';
+import { createHighlightedText } from './highlight.js';
  
 // Створює елемент картки з об'єкта даних за шаблоном.
 // Дані виводяться лише через textContent, атрибути й властивості, рядок ніколи не розбирається як розмітка.
 // Функція нікуди не вставляє картку: це вирішує код, що її викликав.
-export function createCard(item, template) {
+export function createCard(item, template, options = {}) {
+    const { query = '', favorites = new Set() } = options;
     const fragment = template.content.cloneNode(true);
     const card = fragment.querySelector('.card');
     const descriptionId = `description-${item.id}`;
@@ -20,7 +22,7 @@ export function createCard(item, template) {
     card.dataset.category = item.category;
  
     const link = card.querySelector('.card__title-link');
-    link.textContent = item.title;
+    link.replaceChildren(...createHighlightedText(item.title, query));
     link.href = buildDetailsUrl(item.id, document.baseURI);
  
     const image = card.querySelector('.card__image');
@@ -44,6 +46,9 @@ export function createCard(item, template) {
     const date = card.querySelector('.card__date time');
     date.dateTime = item.addedAt;
     date.textContent = formatDate(item.addedAt);
+ 
+    const favorite = card.querySelector('[data-action="favorite"]');
+    favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
  
     const toggle = card.querySelector('[data-action="toggle-description"]');
     toggle.setAttribute('aria-controls', descriptionId);

@@ -1,8 +1,13 @@
 import { formatFavoritesCount } from './format.js';
  
-function toggleFavorite(button) {
+function toggleFavorite(button, card, favorites) {
     const pressed = button.getAttribute('aria-pressed') === 'true';
     button.setAttribute('aria-pressed', String(!pressed));
+    if (pressed) {
+        favorites.delete(card.dataset.id);
+    } else {
+        favorites.add(card.dataset.id);
+    }
 }
  
 function toggleDescription(button, card) {
@@ -13,16 +18,13 @@ function toggleDescription(button, card) {
     description.hidden = expanded;
 }
  
-export function countFavorites(list) {
-    return list.querySelectorAll('[data-action="favorite"][aria-pressed="true"]').length;
+export function updateFavoritesCounter(counter, favorites) {
+    counter.textContent = formatFavoritesCount(favorites.size);
 }
  
-export function updateFavoritesCounter(list, counter) {
-    counter.textContent = formatFavoritesCount(countFavorites(list));
-}
- 
-// Повертає один делегований обробник для списку каталогу
-export function createCatalogClickHandler(counter) {
+// один обробник на весь список, дію беремо з data-action
+// вибране зберігається в наборі id, тому не губиться після фільтрації
+export function createCatalogClickHandler({ counter, favorites, onReset }) {
     return function handleCatalogClick(event) {
         const list = event.currentTarget;
         const button = event.target.closest('[data-action]');
@@ -31,10 +33,12 @@ export function createCatalogClickHandler(counter) {
         }
         const card = button.closest('.card');
         if (button.dataset.action === 'favorite') {
-            toggleFavorite(button);
-            updateFavoritesCounter(list, counter);
+            toggleFavorite(button, card, favorites);
+            updateFavoritesCounter(counter, favorites);
         } else if (button.dataset.action === 'toggle-description') {
             toggleDescription(button, card);
+        } else if (button.dataset.action === 'reset-filters') {
+            onReset();
         }
     };
 }
