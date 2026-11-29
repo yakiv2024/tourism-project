@@ -1,5 +1,5 @@
 // Чисті функції форматування: отримують значення через параметри,
-// повертають рядок і не звертаються до DOM
+// повертають рядок і не звертаються до DOM.
  
 const LOCALE = 'uk-UA';
  
@@ -20,6 +20,7 @@ const CATEGORY_LABELS = {
     europe: 'Європа',
     asia: 'Азія',
     'north-america': 'Північна Америка',
+    africa: 'Африка',
 };
  
 export const DESTINATION_FORMS = {
@@ -33,10 +34,12 @@ export function formatPrice(value) {
     return priceFormat.format(value);
 }
  
+// '2026-02-14' → «14 лютого 2026 р.»; timeZone: 'UTC' не дає дню зсунутися
 export function formatDate(isoDate) {
     return dateFormat.format(new Date(isoDate));
 }
  
+// 4 → «квітень»: назву місяця дає Intl, без власного масиву назв
 export function formatMonth(month) {
     const name = monthFormat.format(new Date(Date.UTC(2026, month - 1, 1)));
     return name.charAt(0).toUpperCase() + name.slice(1);
@@ -71,5 +74,9 @@ export function buildDetailsUrl(id, baseHref) {
     const url = new URL('details.html', baseHref);
     url.searchParams.set('id', id);
     return url.href;
+}
+ 
+export function formatResultsCount(count) {
+    return `Знайдено ${count} ${pluralize(count, DESTINATION_FORMS)}`;
 }
  

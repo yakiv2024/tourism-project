@@ -69,3 +69,33 @@ export function applyFilters(items, state) {
         .toSorted(getComparator(state.sort));
 }
  
+// кількість, середній, мінімальний і максимальний бюджет за один прохід
+export function calculateStats(items) {
+    const initial = { count: 0, total: 0, min: Infinity, max: -Infinity, inStock: 0 };
+    const acc = items.reduce((result, item) => ({
+        count: result.count + 1,
+        total: result.total + item.price,
+        min: Math.min(result.min, item.price),
+        max: Math.max(result.max, item.price),
+        inStock: result.inStock + (item.inStock ? 1 : 0),
+    }), initial);
+ 
+    const empty = acc.count === 0;
+    return {
+        count: acc.count,
+        average: empty ? null : acc.total / acc.count,
+        min: empty ? null : acc.min,
+        max: empty ? null : acc.max,
+        inStock: acc.inStock,
+    };
+}
+ 
+// кількість напрямків у кожному регіоні, регіони без напрямків мають 0
+export function countByCategory(items, categories) {
+    const initial = Object.fromEntries(categories.map((category) => [category, 0]));
+    return items.reduce((result, item) => ({
+        ...result,
+        [item.category]: (result[item.category] ?? 0) + 1,
+    }), initial);
+}
+ 
