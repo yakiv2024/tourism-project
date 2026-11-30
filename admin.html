@@ -7,6 +7,7 @@
     <meta name="description" content="Адміністрування каталогу туристичних напрямків.">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="stylesheet" href="css/main.css">
+    <script type="module" src="js/admin-page.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -77,8 +78,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Кіото, Японія</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Кіото, Японія</span></a>
+                                    <a href="admin-edit.html?id=kyoto" class="button button--secondary">Редагувати<span class="visually-hidden"> Кіото, Японія</span></a>
+                                    <a href="details.html?id=kyoto" class="button button--secondary">Переглянути<span class="visually-hidden"> Кіото, Японія</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -89,8 +90,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Рим, Італія</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Рим, Італія</span></a>
+                                    <a href="admin-edit.html?id=rome" class="button button--secondary">Редагувати<span class="visually-hidden"> Рим, Італія</span></a>
+                                    <a href="details.html?id=rome" class="button button--secondary">Переглянути<span class="visually-hidden"> Рим, Італія</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -101,8 +102,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Париж, Франція</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Париж, Франція</span></a>
+                                    <a href="admin-edit.html?id=paris" class="button button--secondary">Редагувати<span class="visually-hidden"> Париж, Франція</span></a>
+                                    <a href="details.html?id=paris" class="button button--secondary">Переглянути<span class="visually-hidden"> Париж, Франція</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -113,8 +114,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Балі, Індонезія</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Балі, Індонезія</span></a>
+                                    <a href="admin-edit.html?id=bali" class="button button--secondary">Редагувати<span class="visually-hidden"> Балі, Індонезія</span></a>
+                                    <a href="details.html?id=bali" class="button button--secondary">Переглянути<span class="visually-hidden"> Балі, Індонезія</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -125,8 +126,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
+                                    <a href="admin-edit.html?id=reykjavik" class="button button--secondary">Редагувати<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
+                                    <a href="details.html?id=reykjavik" class="button button--secondary">Переглянути<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -137,8 +138,8 @@
                             <td><span class="status status--available">Доступний</span></td>
                             <td>
                                 <p class="data-table__actions">
-                                    <a href="admin-edit.html" class="button button--secondary">Редагувати<span class="visually-hidden"> Нью-Йорк, США</span></a>
-                                    <a href="details.html" class="button button--secondary">Переглянути<span class="visually-hidden"> Нью-Йорк, США</span></a>
+                                    <a href="admin-edit.html?id=new-york" class="button button--secondary">Редагувати<span class="visually-hidden"> Нью-Йорк, США</span></a>
+                                    <a href="details.html?id=new-york" class="button button--secondary">Переглянути<span class="visually-hidden"> Нью-Йорк, США</span></a>
                                 </p>
                             </td>
                         </tr>
@@ -150,8 +151,8 @@
         <section class="admin__section" aria-labelledby="add-title">
             <h2 id="add-title">Додати туристичний напрямок</h2>
  
-            <form id="item-form" class="form"
-                  action="admin.html" method="get" autocomplete="on">
+            <div id="item-form-summary" class="error-summary" tabindex="-1" hidden></div>
+            <form id="item-form" class="form" action="admin.html" method="get" autocomplete="on">
  
                 <fieldset class="form__fieldset">
                     <legend class="form__legend">Основні дані</legend>
@@ -160,35 +161,61 @@
                         <label class="form__label" for="title">Назва напрямку</label>
                         <input class="form__input" id="title" name="title"
                                type="text" required minlength="3" maxlength="100"
-                               autocomplete="off" placeholder="Київ, Україна">
+                               autocomplete="off" placeholder="Київ, Україна"
+                               aria-describedby="title-hint title-error">
                     </p>
+                    <p id="title-hint" class="form__hint">Від 3 до 100 символів, назва не повторює наявну в каталозі.</p>
+                    <p id="title-error" class="form__error"></p>
  
                     <p class="form__field">
                         <label class="form__label" for="category">Регіон</label>
-                        <select class="form__input" id="category" name="category" required>
+                        <select class="form__input" id="category" name="category" required
+                                data-message-missing="Оберіть регіон напрямку" aria-describedby="category-error">
                             <option value="">Оберіть регіон</option>
                             <option value="europe">Європа</option>
                             <option value="asia">Азія</option>
                             <option value="north-america">Північна Америка</option>
+                            <option value="africa">Африка</option>
                         </select>
                     </p>
+                    <p id="category-error" class="form__error"></p>
  
                     <p class="form__field">
                         <label class="form__label" for="price">Денний бюджет, $</label>
                         <input class="form__input" id="price" name="price"
-                               type="number" required min="1" max="10000"
-                               step="1" aria-describedby="price-hint">
+                               type="number" required min="1" max="10000" step="1"
+                               aria-describedby="price-hint price-error">
                     </p>
-                    <p id="price-hint" class="form__hint">
-                        Вкажіть бюджет від 1 до 10000 доларів.
-                    </p>
+                    <p id="price-hint" class="form__hint">Ціле число від 1 до 10000 доларів.</p>
+                    <p id="price-error" class="form__error"></p>
  
                     <p class="form__field">
                         <label class="form__label" for="addedAt">Дата додавання</label>
                         <input class="form__input" id="addedAt" name="addedAt"
-                               type="date" required
-                               min="2024-01-01" max="2027-12-31">
+                               type="date" required min="2024-01-01" max="2027-12-31"
+                               aria-describedby="addedAt-hint addedAt-error">
                     </p>
+                    <p id="addedAt-hint" class="form__hint">Не пізніше сьогоднішнього дня.</p>
+                    <p id="addedAt-error" class="form__error"></p>
+                </fieldset>
+ 
+                <fieldset class="form__fieldset" aria-describedby="bestMonths-error">
+                    <legend class="form__legend">Найкращий сезон</legend>
+                    <div class="form__choices form__choices--months">
+                            <label class="form__choice"><input class="form__checkbox" id="month-1" name="bestMonths" type="checkbox" value="1"> Січень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-2" name="bestMonths" type="checkbox" value="2"> Лютий</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-3" name="bestMonths" type="checkbox" value="3"> Березень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-4" name="bestMonths" type="checkbox" value="4"> Квітень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-5" name="bestMonths" type="checkbox" value="5"> Травень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-6" name="bestMonths" type="checkbox" value="6"> Червень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-7" name="bestMonths" type="checkbox" value="7"> Липень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-8" name="bestMonths" type="checkbox" value="8"> Серпень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-9" name="bestMonths" type="checkbox" value="9"> Вересень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-10" name="bestMonths" type="checkbox" value="10"> Жовтень</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-11" name="bestMonths" type="checkbox" value="11"> Листопад</label>
+                            <label class="form__choice"><input class="form__checkbox" id="month-12" name="bestMonths" type="checkbox" value="12"> Грудень</label>
+                    </div>
+                    <p id="bestMonths-error" class="form__error"></p>
                 </fieldset>
  
                 <fieldset class="form__fieldset">
@@ -196,27 +223,36 @@
  
                     <p class="form__field">
                         <label class="form__label" for="image">Посилання на зображення</label>
-                        <input class="form__input" id="image" name="image"
-                               type="url"
+                        <input class="form__input" id="image" name="image" type="url"
                                placeholder="https://example.com/photo.jpg"
-                               aria-describedby="image-hint">
+                               aria-describedby="image-hint image-error">
                     </p>
-                    <p id="image-hint" class="form__hint">
-                        Необов'язкове поле. Вкажіть повну URL-адресу фотографії.
+                    <p id="image-hint" class="form__hint">Необов'язкове поле. Повна адреса фотографії.</p>
+                    <p id="image-error" class="form__error"></p>
+ 
+                    <p class="form__field">
+                        <label class="form__label" for="imageAlt">Опис фотографії</label>
+                        <input class="form__input" id="imageAlt" name="imageAlt" type="text"
+                               required minlength="5" maxlength="150"
+                               aria-describedby="imageAlt-hint imageAlt-error">
                     </p>
+                    <p id="imageAlt-hint" class="form__hint">Що видно на фото, наприклад «Храм серед осінніх кленів».</p>
+                    <p id="imageAlt-error" class="form__error"></p>
  
                     <p class="form__field">
                         <label class="form__label" for="description">Опис напрямку</label>
-                        <textarea class="form__input" id="description"
-                                  name="description" required minlength="10"
-                                  maxlength="500" rows="4" cols="40"></textarea>
+                        <textarea class="form__input" id="description" name="description"
+                                  required minlength="10" maxlength="500" rows="4" cols="40"
+                                  aria-describedby="description-hint description-error"></textarea>
                     </p>
+                    <p id="description-hint" class="form__hint">Від 10 до 500 символів.</p>
+                    <p id="description-error" class="form__error"></p>
  
                     <p class="form__field">
                         <label class="form__choice">
-                            <input class="form__checkbox" id="inStock"
-                                   name="inStock" type="checkbox" value="true" checked>
-                            Доступний для туристів
+                            <input class="form__checkbox" id="inStock" name="inStock"
+                                   type="checkbox" value="true" checked>
+                            Відкрито для туристів
                         </label>
                     </p>
                 </fieldset>
@@ -224,20 +260,67 @@
                 <p class="form__field">
                     <label class="form__label" for="item-code">Код напрямку</label>
                     <input class="form__input" id="item-code" name="itemCode"
-                           type="text" pattern="[A-Z]{2}-[0-9]{3}"
-                           maxlength="6" aria-describedby="code-hint"
-                           placeholder="JP-001">
+                           type="text" pattern="[A-Z]{2}-[0-9]{3}" maxlength="6"
+                           placeholder="JP-001"
+                           data-pattern-message="Дві великі латинські літери, дефіс і три цифри, наприклад JP-001"
+                           aria-describedby="code-hint itemCode-error">
                 </p>
-                <p id="code-hint" class="form__hint">
-                    Формат: дві великі латинські літери,
-                    дефіс і три цифри, наприклад JP-001.
-                </p>
+                <p id="code-hint" class="form__hint">Обов'язковий для відкритого напрямку. Формат: дві великі латинські літери, дефіс і три цифри, наприклад JP-001.</p>
+                <p id="itemCode-error" class="form__error"></p>
  
                 <p class="form__actions">
                     <button class="button button--primary" type="submit">Додати</button>
                     <button class="button button--secondary" type="reset">Очистити</button>
                 </p>
             </form>
+ 
+            <p id="form-status" class="form__status" aria-live="polite"></p>
+ 
+            <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
+                <h3 id="preview-title">Попередній перегляд</h3>
+                <ul id="preview-list" class="catalog__list preview__list"></ul>
+                <h4>Об'єкт моделі у форматі JSON</h4>
+                <pre id="preview-json" class="preview__json"></pre>
+            </section>
+ 
+            <template id="card-template">
+                <li class="catalog__item">
+                    <article class="card">
+                        <h2 class="card__title">
+                            <a href="details.html" class="card__title-link"></a>
+                        </h2>
+ 
+                        <p class="card__media">
+                            <img
+                                class="card__image"
+                                src="images/placeholder.svg"
+                                width="320"
+                                height="210"
+                                alt=""
+                                loading="lazy"
+                            >
+                        </p>
+ 
+                        <p class="card__description" hidden></p>
+ 
+                        <div class="card__footer">
+                            <p class="card__tags">
+                                <span class="card__region"></span>
+                                <span class="card__badge">Найкращий сезон: <span class="card__season"></span></span>
+                                <span class="card__status"></span>
+                            </p>
+                            <div class="card__meta">
+                                <p class="card__budget">Денний бюджет: <data class="card__price" value="0"></data></p>
+                                <p class="card__actions">
+                                    <button type="button" class="card__action card__action--favorite" data-action="favorite" aria-pressed="false">У вибране</button>
+                                    <button type="button" class="card__action" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+                                </p>
+                                <p class="card__date">Додано <time datetime="2026-01-01"></time></p>
+                            </div>
+                        </div>
+                    </article>
+                </li>
+            </template>
         </section>
     </main>
  
