@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Редагування напрямку – Світ Подорожей</title>
-    <meta name="description" content="Редагування туристичного напрямку Кіото.">
+    <meta name="description" content="Редагування даних туристичного напрямку каталогу.">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="stylesheet" href="css/main.css">
+    <script type="module" src="js/admin-edit-page.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -57,168 +58,145 @@
                 <li class="breadcrumbs__item">
                     <a href="admin.html" class="breadcrumbs__link">Адміністрування</a>
                 </li>
-                <li class="breadcrumbs__item" aria-current="page">
-                    Редагування
-                </li>
+                <li class="breadcrumbs__item" aria-current="page">Редагування</li>
             </ol>
         </nav>
  
         <h1>Редагування туристичного напрямку</h1>
         <p class="admin-edit__intro">
-            Зміна даних напрямку Кіото, Японія.
+            Завантаження даних напрямку…
         </p>
  
-        <form id="edit-form"
-              action="admin-edit.html"
-              method="get"
-              autocomplete="on"
-              class="form">
- 
-            <input type="hidden" name="id" value="1">
+        <div id="item-form-summary" class="error-summary" tabindex="-1" hidden></div>
+        <form id="edit-form" class="form" action="admin-edit.html" method="get" autocomplete="on">
+            <input type="hidden" name="id" value="">
  
             <fieldset class="form__fieldset">
                 <legend class="form__legend">Основні дані</legend>
  
                 <p class="form__field">
-                    <label for="title" class="form__label">
-                        Назва напрямку
-                    </label>
-                    <input type="text"
-                           id="title"
-                           name="title"
-                           class="form__input"
-                           value="Кіото, Японія"
-                           required
-                           minlength="3"
-                           maxlength="100">
+                    <label class="form__label" for="title">Назва напрямку</label>
+                    <input class="form__input" id="title" name="title"
+                           type="text" required minlength="3" maxlength="100"
+                           autocomplete="off" placeholder="Київ, Україна"
+                           aria-describedby="title-hint title-error">
                 </p>
+                <p id="title-hint" class="form__hint">Від 3 до 100 символів, назва не повторює наявну в каталозі.</p>
+                <p id="title-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="category" class="form__label">
-                        Регіон
-                    </label>
-                    <select id="category"
-                            name="category"
-                            class="form__input"
-                            required>
+                    <label class="form__label" for="category">Регіон</label>
+                    <select class="form__input" id="category" name="category" required
+                            data-message-missing="Оберіть регіон напрямку" aria-describedby="category-error">
                         <option value="">Оберіть регіон</option>
                         <option value="europe">Європа</option>
-                        <option value="asia" selected>Азія</option>
+                        <option value="asia">Азія</option>
                         <option value="north-america">Північна Америка</option>
+                        <option value="africa">Африка</option>
                     </select>
                 </p>
+                <p id="category-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="price" class="form__label">
-                        Денний бюджет, $
-                    </label>
-                    <input type="number"
-                           id="price"
-                           name="price"
-                           class="form__input"
-                           value="120"
-                           required
-                           min="1"
-                           max="10000"
-                           step="1"
-                           aria-describedby="price-hint">
+                    <label class="form__label" for="price">Денний бюджет, $</label>
+                    <input class="form__input" id="price" name="price"
+                           type="number" required min="1" max="10000" step="1"
+                           aria-describedby="price-hint price-error">
                 </p>
- 
-                <p id="price-hint" class="form__hint">
-                    Вкажіть бюджет від 1 до 10000 доларів.
-                </p>
+                <p id="price-hint" class="form__hint">Ціле число від 1 до 10000 доларів.</p>
+                <p id="price-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="addedAt" class="form__label">
-                        Дата додавання
-                    </label>
-                    <input type="date"
-                           id="addedAt"
-                           name="addedAt"
-                           class="form__input"
-                           value="2026-10-15"
-                           required
-                           min="2024-01-01"
-                           max="2027-12-31">
+                    <label class="form__label" for="addedAt">Дата додавання</label>
+                    <input class="form__input" id="addedAt" name="addedAt"
+                           type="date" required min="2024-01-01" max="2027-12-31"
+                           aria-describedby="addedAt-hint addedAt-error">
                 </p>
+                <p id="addedAt-hint" class="form__hint">Не пізніше сьогоднішнього дня.</p>
+                <p id="addedAt-error" class="form__error"></p>
+            </fieldset>
+ 
+            <fieldset class="form__fieldset" aria-describedby="bestMonths-error">
+                <legend class="form__legend">Найкращий сезон</legend>
+                <div class="form__choices form__choices--months">
+                        <label class="form__choice"><input class="form__checkbox" id="month-1" name="bestMonths" type="checkbox" value="1"> Січень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-2" name="bestMonths" type="checkbox" value="2"> Лютий</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-3" name="bestMonths" type="checkbox" value="3"> Березень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-4" name="bestMonths" type="checkbox" value="4"> Квітень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-5" name="bestMonths" type="checkbox" value="5"> Травень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-6" name="bestMonths" type="checkbox" value="6"> Червень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-7" name="bestMonths" type="checkbox" value="7"> Липень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-8" name="bestMonths" type="checkbox" value="8"> Серпень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-9" name="bestMonths" type="checkbox" value="9"> Вересень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-10" name="bestMonths" type="checkbox" value="10"> Жовтень</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-11" name="bestMonths" type="checkbox" value="11"> Листопад</label>
+                        <label class="form__choice"><input class="form__checkbox" id="month-12" name="bestMonths" type="checkbox" value="12"> Грудень</label>
+                </div>
+                <p id="bestMonths-error" class="form__error"></p>
             </fieldset>
  
             <fieldset class="form__fieldset">
-                <legend class="form__legend">
-                    Опис і доступність
-                </legend>
+                <legend class="form__legend">Опис і доступність</legend>
  
                 <p class="form__field">
-                    <label for="image" class="form__label">
-                        Посилання на зображення
-                    </label>
-                    <input type="url"
-                           id="image"
-                           name="image"
-                           class="form__input"
+                    <label class="form__label" for="image">Посилання на зображення</label>
+                    <input class="form__input" id="image" name="image" type="url"
                            placeholder="https://example.com/photo.jpg"
-                           aria-describedby="image-hint">
+                           aria-describedby="image-hint image-error">
                 </p>
- 
-                <p id="image-hint" class="form__hint">
-                    Необов'язкове поле. Вкажіть повну URL-адресу фотографії.
-                </p>
+                <p id="image-hint" class="form__hint">Необов'язкове поле. Повна адреса фотографії.</p>
+                <p id="image-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="description" class="form__label">
-                        Опис напрямку
-                    </label>
-                    <textarea id="description"
-                              name="description"
-                              class="form__input"
-                              required
-                              minlength="10"
-                              maxlength="500"
-                              rows="4"
-                              cols="40">Кіото — стародавнє місто Японії, відоме своїми храмами, садами та традиційною культурою.</textarea>
+                    <label class="form__label" for="imageAlt">Опис фотографії</label>
+                    <input class="form__input" id="imageAlt" name="imageAlt" type="text"
+                           required minlength="5" maxlength="150"
+                           aria-describedby="imageAlt-hint imageAlt-error">
                 </p>
+                <p id="imageAlt-hint" class="form__hint">Що видно на фото, наприклад «Храм серед осінніх кленів».</p>
+                <p id="imageAlt-error" class="form__error"></p>
+ 
+                <p class="form__field">
+                    <label class="form__label" for="description">Опис напрямку</label>
+                    <textarea class="form__input" id="description" name="description"
+                              required minlength="10" maxlength="500" rows="4" cols="40"
+                              aria-describedby="description-hint description-error"></textarea>
+                </p>
+                <p id="description-hint" class="form__hint">Від 10 до 500 символів.</p>
+                <p id="description-error" class="form__error"></p>
  
                 <p class="form__field">
                     <label class="form__choice">
-                        <input type="checkbox"
-                               id="inStock"
-                               name="inStock"
-                               value="true"
-                               class="form__checkbox"
-                               checked>
-                        Доступний для туристів
+                        <input class="form__checkbox" id="inStock" name="inStock"
+                               type="checkbox" value="true" checked>
+                        Відкрито для туристів
                     </label>
                 </p>
             </fieldset>
  
             <p class="form__field">
-                <label for="item-code" class="form__label">
-                    Код напрямку
-                </label>
-                <input type="text"
-                       id="item-code"
-                       name="itemCode"
-                       class="form__input"
-                       value="JP-001"
-                       pattern="[A-Z]{2}-[0-9]{3}"
-                       maxlength="6"
-                       aria-describedby="code-hint">
+                <label class="form__label" for="item-code">Код напрямку</label>
+                <input class="form__input" id="item-code" name="itemCode"
+                       type="text" pattern="[A-Z]{2}-[0-9]{3}" maxlength="6"
+                       placeholder="JP-001"
+                       data-pattern-message="Дві великі латинські літери, дефіс і три цифри, наприклад JP-001"
+                       aria-describedby="code-hint itemCode-error">
             </p>
- 
-            <p id="code-hint" class="form__hint">
-                Формат: дві великі латинські літери,
-                дефіс і три цифри, наприклад JP-001.
-            </p>
+            <p id="code-hint" class="form__hint">Обов'язковий для відкритого напрямку. Формат: дві великі латинські літери, дефіс і три цифри, наприклад JP-001.</p>
+            <p id="itemCode-error" class="form__error"></p>
  
             <p class="form__actions">
-                <button type="submit" class="button button--primary">
-                    Зберегти зміни
-                </button>
-                <button type="reset" class="button button--secondary">
-                    Відновити початкові значення
-                </button>
+                <button type="submit" class="button button--primary">Зберегти зміни</button>
+                <button type="reset" class="button button--secondary">Скасувати зміни</button>
             </p>
         </form>
+ 
+        <p id="form-status" class="form__status" aria-live="polite"></p>
+ 
+        <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
+            <h2 id="preview-title">Оновлений об'єкт моделі у форматі JSON</h2>
+            <pre id="preview-json" class="preview__json"></pre>
+        </section>
  
         <p class="admin-edit__back">
             <a href="admin.html">
