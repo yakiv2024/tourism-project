@@ -1648,3 +1648,99 @@
     }
 }
  
+/* ЛР10. Помилки полів, зведення й попередній перегляд */
+@layer components {
+ 
+    .form__error {
+        margin: 0;
+        color: var(--color-error);
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+ 
+    .form__error:empty {
+        display: none;
+    }
+ 
+    /* помилка позначена не лише кольором: значок і товща рамка */
+    .form__error::before {
+        content: "⚠ ";
+    }
+ 
+    .form__input[aria-invalid="true"] {
+        border: 2px solid var(--color-error);
+    }
+ 
+    .form__fieldset:has([aria-invalid="true"]) {
+        border: 2px solid var(--color-error);
+    }
+ 
+    .form__choices--months {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+        gap: var(--space-xs) var(--space-m);
+    }
+ 
+    .error-summary {
+        margin-block: 0 var(--space-m);
+        padding: var(--space-m);
+        border: 2px solid var(--color-error);
+        border-inline-start-width: 6px;
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+    }
+ 
+    .error-summary__title {
+        margin: 0 0 var(--space-s);
+        color: var(--color-error);
+        font-size: 1.15rem;
+    }
+ 
+    .error-summary__list {
+        margin: 0;
+    }
+ 
+    .error-summary a {
+        color: var(--color-error);
+        font-weight: 600;
+    }
+ 
+    .form__status:not(:empty) {
+        padding: var(--space-s) var(--space-m);
+        border-inline-start: 4px solid var(--color-accent);
+        background: var(--color-row);
+        font-weight: 600;
+    }
+ 
+    .preview {
+        margin-block-start: var(--space-l);
+    }
+ 
+    .preview__list {
+        margin-block: var(--space-m);
+    }
+ 
+    .preview__json {
+        max-inline-size: 100%;
+        overflow-x: auto;
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+        font-size: 0.85rem;
+        white-space: pre-wrap;
+    }
+}
+ 
+/* ЛР10. Текст помилки займає окремий рядок сітки форми, як і підказка */
+@layer components {
+    .form__error {
+        grid-column: 1 / -1;
+    }
+ 
+    /* напис з ЛР5 не дублює текст помилки, коли його показує скрипт */
+    .form__field:has(.form__input[aria-invalid="true"]) > .form__label::after {
+        content: none;
+    }
+}
+ 
