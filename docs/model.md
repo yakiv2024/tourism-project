@@ -9,7 +9,8 @@
 | Категорія (регіон) | `category` | рядок | select | required: `europe`, `asia`, `north-america`, `africa` |
 | Денний бюджет, $ | `price` | число | number | required, min 1, max 10000, step 1 |
 | Дата додавання | `addedAt` | дата РРРР-ММ-ДД | date | required, min 2024-01-01, max 2027-12-31 |
-| Найкращий місяць | `bestMonth` | ціле число | select | 1–12 **(нове в ЛР8)** |
+| Найкращий місяць | `bestMonth` | ціле число | – | 1–12, перший з `bestMonths` **(нове в ЛР8)** |
+| Найкращі місяці | `bestMonths` | масив цілих чисел | група checkbox | щонайменше один місяць **(нове в ЛР10)** |
 | Доступність для туристів | `inStock` | логічне | checkbox | value="true"; знятий прапорець не надсилається |
 | Код напрямку | `itemCode` | рядок | text | Необов'язкове, pattern `[A-Z]{2}-[0-9]{3}`, maxlength 6 |
 | Зображення | `image` | URL | url | Фото шириною 800 px |
@@ -48,4 +49,40 @@
 З ЛР8 картки каталогу й сторінка деталей будуються з масиву `destinations` у модулі `js/data.js`.
  
 З ЛР9 назви полів форми фільтрів (`query`, `category`, `sort`) є ключами об'єкта стану каталогу.
+ 
+## Правила валідації (ЛР10)
+ 
+Вбудовані обмеження записані в розмітці й працюють без JavaScript. Власні правила – чисті функції з `js/validators.js`, зібрані в об'єкт `ADMIN_RULES` за атрибутами `name`.
+ 
+### Форма адміністратора (`admin.html`, `admin-edit.html`)
+ 
+| name | Вбудовані обмеження | Власні правила |
+|---|---|---|
+| `title` | required, minlength 3, maxlength 100 | щонайменше 3 символи після trim; унікальна назва після нормалізації, редагований напрямок не дублікат сам себе |
+| `category` | required | – |
+| `price` | required, min 1, max 10000, step 1 | більше нуля |
+| `addedAt` | required, min 2024-01-01, max 2027-12-31 | не в майбутньому (сьогоднішня дата в `context.today`) |
+| `bestMonths` | – | щонайменше один місяць у групі прапорців |
+| `image` | type="url" | – |
+| `imageAlt` | required, minlength 5, maxlength 150 | щонайменше 5 символів після trim |
+| `description` | required, minlength 10, maxlength 500 | щонайменше 10 символів після trim |
+| `inStock` | – | – |
+| `itemCode` | pattern `[A-Z]{2}-[0-9]{3}`, maxlength 6 | залежність: обов'язковий, якщо позначено `inStock` |
+ 
+### Форма відгуку (`details.html`)
+ 
+| name | Вбудовані обмеження | Власні правила |
+|---|---|---|
+| `authorName` | minlength 2, maxlength 80 | щонайменше 2 символи після trim, якщо заповнено |
+| `email` | required, type="email", maxlength 80 | – |
+| `phone` | pattern `\+380[0-9]{9}`, maxlength 13 | перевіряється лише заповнене поле |
+| `tripStart` | required, type="date" | дата в майбутньому |
+| `tripEnd` | required, type="date" | залежність: пізніше за `tripStart` |
+| `persons` | required, min 1, max 20, step 1 | – |
+| `rating` | required (група radio) | «Оберіть оцінку подорожі» біля групи |
+| `tripType` | maxlength 40 | – |
+| `comment` | required, minlength 10, maxlength 500 | не порожній і щонайменше 10 символів після trim |
+| `consent` | required | – |
+ 
+Ці самі правила мають бути повторені на сервері в ЛР15: клієнтську перевірку можна вимкнути в DevTools.
  

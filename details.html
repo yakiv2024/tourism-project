@@ -8,6 +8,7 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="stylesheet" href="css/main.css">
     <script type="module" src="js/details-page.js"></script>
+    <script type="module" src="js/feedback.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -123,90 +124,84 @@
  
             <p>
                 Поділіться своїми враженнями від подорожі до цього напрямку.
-                Форма надсилається методом GET, тому введені дані
-                відображатимуться в адресному рядку браузера.
-                Це навчальна демонстрація без збереження відгуків.
+                Це навчальна демонстрація: відгук перевіряється в браузері,
+                але ще не надсилається на сервер.
             </p>
  
-            <form id="review-form"
-                  action="details.html#review"
-                  method="get"
-                  autocomplete="on"
-                  class="form">
+            <div id="review-form-summary" class="error-summary" tabindex="-1" hidden></div>
+ 
+            <form id="review-form" action="details.html#review" method="get" autocomplete="on" class="form">
  
                 <p class="form__field">
-                    <label for="review-author" class="form__label">
-                        Ім'я
-                    </label>
- 
-                    <input id="review-author"
-                           name="authorName"
-                           type="text"
-                           class="form__input"
-                           autocomplete="name"
-                           minlength="2"
-                           maxlength="80">
+                    <label for="review-author" class="form__label">Ім'я</label>
+                    <input id="review-author" name="authorName" type="text" class="form__input"
+                           autocomplete="name" minlength="2" maxlength="80"
+                           aria-describedby="authorName-hint authorName-error">
                 </p>
+                <p id="authorName-hint" class="form__hint">Необов'язково.</p>
+                <p id="authorName-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="review-email" class="form__label">
-                        Електронна пошта
-                    </label>
- 
-                    <input id="review-email"
-                           name="email"
-                           type="email"
-                           class="form__input"
-                           autocomplete="email"
-                           required
-                           maxlength="80">
+                    <label for="review-email" class="form__label">Електронна пошта</label>
+                    <input id="review-email" name="email" type="email" class="form__input"
+                           autocomplete="email" required maxlength="80"
+                           data-message-missing="Вкажіть пошту, щоб ми могли відповісти на відгук"
+                           aria-describedby="email-error">
                 </p>
+                <p id="email-error" class="form__error"></p>
  
                 <p class="form__field">
-                    <label for="review-phone" class="form__label">
-                        Телефон
-                    </label>
- 
-                    <input id="review-phone"
-                           name="phone"
-                           type="tel"
-                           class="form__input"
-                           autocomplete="tel"
-                           inputmode="tel"
-                           maxlength="13"
+                    <label for="review-phone" class="form__label">Телефон</label>
+                    <input id="review-phone" name="phone" type="tel" class="form__input"
+                           autocomplete="tel" inputmode="tel" maxlength="13"
                            pattern="\+380[0-9]{9}"
-                           aria-describedby="phone-hint">
+                           data-pattern-message="Введіть номер у форматі +380 і 9 цифр, наприклад +380501112233"
+                           aria-describedby="phone-hint phone-error">
                 </p>
+                <p id="phone-hint" class="form__hint">Необов'язково. Формат: +380 і 9 цифр, наприклад +380501112233.</p>
+                <p id="phone-error" class="form__error"></p>
  
-                <p id="phone-hint" class="form__hint">
-                    Необов'язково. Формат: +380 і 9 цифр,
-                    наприклад +380501112233.
+                <p class="form__field">
+                    <label for="trip-start" class="form__label">Дата виїзду</label>
+                    <input id="trip-start" name="tripStart" type="date" class="form__input" required
+                           aria-describedby="tripStart-hint tripStart-error">
                 </p>
+                <p id="tripStart-hint" class="form__hint">Запланована поїздка: дата в майбутньому.</p>
+                <p id="tripStart-error" class="form__error"></p>
  
-                <fieldset class="form__fieldset">
+                <p class="form__field">
+                    <label for="trip-end" class="form__label">Дата повернення</label>
+                    <input id="trip-end" name="tripEnd" type="date" class="form__input" required
+                           aria-describedby="tripEnd-hint tripEnd-error">
+                </p>
+                <p id="tripEnd-hint" class="form__hint">Пізніше за дату виїзду.</p>
+                <p id="tripEnd-error" class="form__error"></p>
+ 
+                <p class="form__field">
+                    <label for="persons" class="form__label">Кількість осіб</label>
+                    <input id="persons" name="persons" type="number" class="form__input"
+                           required min="1" max="20" step="1"
+                           aria-describedby="persons-hint persons-error">
+                </p>
+                <p id="persons-hint" class="form__hint">Від 1 до 20.</p>
+                <p id="persons-error" class="form__error"></p>
+ 
+                <fieldset class="form__fieldset" aria-describedby="rating-error">
                     <legend class="form__legend">Оцінка подорожі</legend>
- 
                     <div class="form__choices">
-                        <label class="form__choice"><input type="radio" name="rating" class="form__radio" value="1" required> 1</label>
-                        <label class="form__choice"><input type="radio" name="rating" class="form__radio" value="2"> 2</label>
-                        <label class="form__choice"><input type="radio" name="rating" class="form__radio" value="3"> 3</label>
-                        <label class="form__choice"><input type="radio" name="rating" class="form__radio" value="4"> 4</label>
-                        <label class="form__choice"><input type="radio" name="rating" class="form__radio" value="5"> 5</label>
+                        <label class="form__choice"><input type="radio" id="rating-1" name="rating" class="form__radio" value="1" required> 1</label>
+                        <label class="form__choice"><input type="radio" id="rating-2" name="rating" class="form__radio" value="2"> 2</label>
+                        <label class="form__choice"><input type="radio" id="rating-3" name="rating" class="form__radio" value="3"> 3</label>
+                        <label class="form__choice"><input type="radio" id="rating-4" name="rating" class="form__radio" value="4"> 4</label>
+                        <label class="form__choice"><input type="radio" id="rating-5" name="rating" class="form__radio" value="5"> 5</label>
                     </div>
+                    <p id="rating-error" class="form__error"></p>
                 </fieldset>
  
                 <p class="form__field">
-                    <label for="trip-type" class="form__label">
-                        Тип подорожі
-                    </label>
- 
-                    <input id="trip-type"
-                           name="tripType"
-                           type="text"
-                           class="form__input"
-                           list="trip-types"
-                           aria-describedby="trip-hint">
- 
+                    <label for="trip-type" class="form__label">Тип подорожі</label>
+                    <input id="trip-type" name="tripType" type="text" class="form__input"
+                           list="trip-types" maxlength="40" aria-describedby="trip-hint">
                     <datalist id="trip-types">
                         <option value="Самостійна">
                         <option value="Сімейна">
@@ -214,53 +209,35 @@
                         <option value="Екскурсійна">
                     </datalist>
                 </p>
- 
-                <p id="trip-hint" class="form__hint">
-                    Виберіть запропонований тип подорожі
-                    або введіть власний.
-                </p>
+                <p id="trip-hint" class="form__hint">Виберіть запропонований тип або введіть власний.</p>
  
                 <p class="form__field">
-                    <label for="review-comment" class="form__label">
-                        Коментар
-                    </label>
- 
-                    <textarea id="review-comment"
-                              name="comment"
-                              class="form__input"
-                              minlength="10"
-                              maxlength="500"
-                              rows="4"
-                              cols="40"
-                              aria-describedby="comment-hint"></textarea>
+                    <label for="review-comment" class="form__label">Коментар</label>
+                    <textarea id="review-comment" name="comment" class="form__input" required
+                              minlength="10" maxlength="500" rows="4" cols="40"
+                              aria-describedby="comment-hint comment-error"></textarea>
                 </p>
- 
-                <p id="comment-hint" class="form__hint">
-                    Необов'язково. Якщо залишаєте коментар,
-                    введіть від 10 до 500 символів.
-                </p>
+                <p id="comment-hint" class="form__hint">Від 10 до 500 символів без урахування пробілів на краях.</p>
+                <p id="comment-error" class="form__error"></p>
  
                 <p class="form__field">
                     <label class="form__choice">
-                        <input id="review-consent"
-                               name="consent"
-                               type="checkbox"
-                               class="form__checkbox"
-                               value="yes"
-                               required>
+                        <input id="review-consent" name="consent" type="checkbox" class="form__checkbox"
+                               value="yes" required
+                               data-message-missing="Потрібна згода на публікацію відгуку з вашим іменем і оцінкою на сторінці напрямку"
+                               aria-describedby="consent-error">
                         Погоджуюся з правилами публікації відгуку
                     </label>
                 </p>
+                <p id="consent-error" class="form__error"></p>
  
                 <p class="form__actions">
-                    <button type="submit" class="button button--primary">
-                        Надіслати відгук
-                    </button>
-                    <button type="reset" class="button button--secondary">
-                        Очистити
-                    </button>
+                    <button type="submit" class="button button--primary">Надіслати відгук</button>
+                    <button type="reset" class="button button--secondary">Очистити</button>
                 </p>
             </form>
+ 
+            <p id="review-status" class="form__status" aria-live="polite"></p>
         </section>
  
     </main>
