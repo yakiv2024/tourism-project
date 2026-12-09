@@ -1,57 +1,51 @@
-// власні правила валідації: чисті функції (value, context) → текст помилки або ''
-// поточна дата приходить у context.today, тому функції не викликають new Date()
+// Власні правила валідації: чисті функції (value, context) → текст помилки або ''.
+// Поточна дата приходить у context.today, тому функції не викликають new Date().
 import { normalize } from './collection.js';
-export function validateTitleUnique(value, context) {
+export const validateTitleUnique = (value, context) => {
     const needle = normalize(value);
     if (needle === '') {
         return '';
     }
     const duplicate = context.items.some((item) => item.id !== context.currentId && normalize(item.title) === needle);
     return duplicate ? 'Напрямок з такою назвою вже є в каталозі' : '';
-}
-// довжина після trim: minlength рахує пробіли й не перевіряє значення, встановлені скриптом
+};
+// Фабрика правила: параметр лишається в замиканні, а назовні йде звичайний Validator.
+// Довжина після trim: minlength рахує пробіли й не перевіряє значення, встановлені скриптом.
 export function minTrimmedLength(min) {
     return (value) => {
-        const length = String(value).trim().length;
+        const length = value.trim().length;
         return length > 0 && length < min
             ? `Введіть щонайменше ${min} символів без урахування пробілів на краях`
             : '';
     };
 }
 export function requiredTrimmed(message) {
-    return (value) => (String(value).trim() === '' ? message : '');
+    return (value) => (value.trim() === '' ? message : '');
 }
-export function validateNotInFuture(value, context) {
-    return value !== '' && value > context.today
-        ? 'Дата додавання не може бути в майбутньому'
-        : '';
-}
-export function validatePositive(value) {
-    return value !== '' && Number(value) <= 0 ? 'Денний бюджет має бути більшим за нуль' : '';
-}
-// група прапорців: value – масив позначених значень
+export const validateNotInFuture = (value, context) => (value !== '' && value > context.today
+    ? 'Дата додавання не може бути в майбутньому'
+    : '');
+export const validatePositive = (value) => (value !== '' && Number(value) <= 0 ? 'Денний бюджет має бути більшим за нуль' : '');
+// Група прапорців: правило отримує масив позначених значень.
 export function validateAtLeastOne(message) {
     return (values) => (values.length === 0 ? message : '');
 }
-// залежність: відкритий для туристів напрямок обов'язково має код
-export function validateCodeForOpen(value, context) {
-    return context.values.inStock && String(value).trim() === ''
-        ? 'Для напрямку, відкритого для туристів, вкажіть код'
-        : '';
-}
-export function validateFutureDate(value, context) {
-    return value !== '' && value <= context.today
-        ? 'Дата поїздки має бути в майбутньому'
-        : '';
-}
-// залежність: повернення після виїзду
-export function validateAfterStart(value, context) {
+// Залежність: відкритий для туристів напрямок обов'язково має код.
+export const validateCodeForOpen = (value, context) => (context.values.inStock === true && value.trim() === ''
+    ? 'Для напрямку, відкритого для туристів, вкажіть код'
+    : '');
+export const validateFutureDate = (value, context) => (value !== '' && value <= context.today
+    ? 'Дата поїздки має бути в майбутньому'
+    : '');
+// Залежність: повернення після виїзду.
+export const validateAfterStart = (value, context) => {
     const start = context.values.tripStart;
-    return value !== '' && start !== '' && value <= start
+    return value !== '' && typeof start === 'string' && start !== '' && value <= start
         ? 'Дата повернення має бути пізніше за дату виїзду'
         : '';
-}
-// правила за атрибутами name полів форми адміністратора
+};
+// Правила за атрибутами name полів форми адміністратора.
+// satisfies перевіряє, що кожен ключ є полем моделі: описка стає помилкою компіляції.
 export const ADMIN_RULES = {
     title: [minTrimmedLength(3), validateTitleUnique],
     price: [validatePositive],
@@ -61,8 +55,9 @@ export const ADMIN_RULES = {
     description: [minTrimmedLength(10)],
     itemCode: [validateCodeForOpen],
 };
-// поле → поля, які треба перевірити повторно після його зміни
+// Поле → поля, які треба перевірити повторно після його зміни.
 export const ADMIN_DEPENDENCIES = { inStock: ['itemCode'] };
+// Ключі форми відгуку не є полями моделі напрямку, тому satisfies з keyof тут не діє.
 export const REVIEW_RULES = {
     authorName: [minTrimmedLength(2)],
     tripStart: [validateFutureDate],
