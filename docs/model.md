@@ -2,30 +2,30 @@
  
 Назви в колонці `name` стабільні. Їх без змін використовують розмітка форм, модуль даних `js/data.js`, валідація JavaScript, типи TypeScript і ключі JSON під час обміну з API.
  
-| Поле | name | Тип даних | Елемент форми | Обмеження |
-|---|---|---|---|---|
-| Ідентифікатор | `id` | рядок | hidden | Унікальний, латиниця й дефіс; параметр `id` у `details.html?id=…` |
-| Назва напрямку | `title` | рядок | text | required, minlength 3, maxlength 100 |
-| Категорія (регіон) | `category` | рядок | select | required: `europe`, `asia`, `north-america`, `africa` |
-| Денний бюджет, $ | `price` | число | number | required, min 1, max 10000, step 1 |
-| Дата додавання | `addedAt` | дата РРРР-ММ-ДД | date | required, min 2024-01-01, max 2027-12-31 |
-| Найкращий місяць | `bestMonth` | ціле число | – | 1–12, перший з `bestMonths` **(нове в ЛР8)** |
-| Найкращі місяці | `bestMonths` | масив цілих чисел | група checkbox | щонайменше один місяць **(нове в ЛР10)** |
-| Доступність для туристів | `inStock` | логічне | checkbox | value="true"; знятий прапорець не надсилається |
-| Код напрямку | `itemCode` | рядок | text | Необов'язкове, pattern `[A-Z]{2}-[0-9]{3}`, maxlength 6 |
-| Зображення | `image` | URL | url | Фото шириною 800 px |
-| Зменшене зображення | `imageSmall` | URL | url | Фото шириною 320 px для `srcset` **(нове в ЛР8)** |
-| Альтернативний текст | `imageAlt` | рядок | text | required, описує вміст фото, а не назву **(нове в ЛР8)** |
-| Опис | `description` | рядок | textarea | required, minlength 10, maxlength 500 |
-| Клімат за сезонами | `climate` | масив об'єктів | – | Рядки таблиці на сторінці деталей **(нове в ЛР8)** |
+| Поле | name | Тип даних | Тип TypeScript | Елемент форми | Обмеження |
+|---|---|---|---|---|---|
+| Ідентифікатор | `id` | рядок | `readonly string` | hidden | Унікальний, латиниця й дефіс; параметр `id` у `details.html?id=…` |
+| Назва напрямку | `title` | рядок | `string` | text | required, minlength 3, maxlength 100 |
+| Категорія (регіон) | `category` | рядок | `Region` | select | required: `europe`, `asia`, `north-america`, `africa` |
+| Денний бюджет, $ | `price` | число | `number` | number | required, min 1, max 10000, step 1 |
+| Дата додавання | `addedAt` | дата РРРР-ММ-ДД | `string` | date | required, min 2024-01-01, max 2027-12-31 |
+| Найкращий місяць | `bestMonth` | ціле число | `Month` | – | 1–12, перший з `bestMonths` **(нове в ЛР8)** |
+| Найкращі місяці | `bestMonths` | масив цілих чисел | `readonly Month[]` | група checkbox | щонайменше один місяць; у даних з ЛР11 |
+| Доступність для туристів | `inStock` | логічне | `boolean` | checkbox | value="true"; знятий прапорець не надсилається |
+| Код напрямку | `itemCode` | рядок | `string \| null` | text | Необов'язкове, pattern `[A-Z]{2}-[0-9]{3}`, maxlength 6 |
+| Зображення | `image` | URL | `string` | url | Фото шириною 800 px |
+| Зменшене зображення | `imageSmall` | URL | `string` | url | Фото шириною 320 px для `srcset` **(нове в ЛР8)** |
+| Альтернативний текст | `imageAlt` | рядок | `string` | text | required, описує вміст фото, а не назву **(нове в ЛР8)** |
+| Опис | `description` | рядок | `string` | textarea | required, minlength 10, maxlength 500 |
+| Клімат за сезонами | `climate` | масив об'єктів | `readonly ClimateRow[]` | – | Рядки таблиці на сторінці деталей **(нове в ЛР8)** |
  
 ## Вкладений масив `climate`
  
-| Поле | name | Тип даних | Обмеження |
-|---|---|---|---|
-| Місяць | `month` | рядок | Назва місяця, заголовок рядка таблиці |
-| Середня температура, °C | `temperature` | число | Може бути від'ємним |
-| Опади, мм | `precipitation` | число | min 0 |
+| Поле | name | Тип даних | Тип TypeScript | Обмеження |
+|---|---|---|---|---|
+| Місяць | `month` | рядок | `string` | Назва місяця, заголовок рядка таблиці |
+| Середня температура, °C | `temperature` | число | `number` | Може бути від'ємним |
+| Опади, мм | `precipitation` | число | `number` | min 0 |
  
 ## Призначення полів
  
@@ -41,6 +41,20 @@
 - `imageAlt` — альтернативний текст фото.
 - `description` — опис напрямку; на картці схований до натискання «Показати опис».
 - `climate` — кліматичні показники за сезонами для таблиці на сторінці деталей.
+ 
+## Типи TypeScript (ЛР11)
+ 
+Модель записана типами в `src/types/destination.ts`. Переліки зберігаються масивами `as const`, а типи-об'єднання виводяться з них, тому набір значень описаний один раз:
+ 
+- `REGIONS` → `Region` — регіони `europe`, `asia`, `north-america`, `africa`;
+- `MONTHS` → `Month` — об'єднання числових літералів від 1 до 12;
+- `ClimateRow` — рядок таблиці клімату;
+- `Destination` — напрямок каталогу;
+- `NewDestination = Omit<Destination, 'id'>` — новий напрямок, ще без ідентифікатора.
+ 
+Стан каталогу описано в `src/types/filter-state.ts` (`SORT_KEYS`, `SortKey`, `FilterState`, `DEFAULT_STATE`, `Comparator<T>`), а контекст валідації — у `src/types/validation.ts` (`ValidationContext`, `Validator`, `GroupValidator`).
+ 
+Типи описують форму даних, а не допустимі значення: `price: number` не знає про межі від 1 до 10000. Ці обмеження лишаються в атрибутах форми й у правилах валідації з ЛР10.
  
 ## Використання полів
  
