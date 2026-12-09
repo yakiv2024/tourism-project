@@ -1,0 +1,17 @@
+{
+  "name": "tourism-project",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Каталог туристичних напрямків «Світ Подорожей»",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "checks": "tsc && node js/checks.js"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
+ 
