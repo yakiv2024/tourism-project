@@ -1,8 +1,10 @@
 // Дані каталогу «Світ Подорожей».
 // Назви полів збігаються зі словником моделі docs/model.md.
 // Модуль містить лише дані, без логіки.
+import type { Destination } from './types/destination.js';
  
-export const destinations = [
+// readonly забороняє push, sort і splice: каталог читає дані, але не змінює їх.
+export const destinations: readonly Destination[] = [
     {
         id: 'kyoto',
         title: 'Кіото, Японія',
@@ -10,6 +12,7 @@ export const destinations = [
         price: 120,
         addedAt: '2026-02-14',
         bestMonth: 4,
+        bestMonths: [3, 4, 5],
         inStock: true,
         itemCode: 'JP-001',
         image: 'images/kyoto-800w.jpg',
@@ -30,6 +33,7 @@ export const destinations = [
         price: 150,
         addedAt: '2026-03-02',
         bestMonth: 9,
+        bestMonths: [8, 9, 10],
         inStock: true,
         itemCode: 'IT-002',
         image: 'images/rome-800w.jpg',
@@ -50,6 +54,7 @@ export const destinations = [
         price: 180,
         addedAt: '2026-01-20',
         bestMonth: 5,
+        bestMonths: [4, 5, 6],
         inStock: true,
         itemCode: 'FR-003',
         image: 'images/paris-800w.jpg',
@@ -70,6 +75,7 @@ export const destinations = [
         price: 60,
         addedAt: '2026-04-11',
         bestMonth: 8,
+        bestMonths: [7, 8, 9],
         inStock: true,
         itemCode: 'ID-004',
         image: 'images/bali-800w.jpg',
@@ -92,6 +98,7 @@ export const destinations = [
         price: 200,
         addedAt: '2026-05-07',
         bestMonth: 2,
+        bestMonths: [1, 2, 3],
         inStock: false,
         itemCode: 'IS-005',
         image: 'images/reykjavik-800w.jpg',
@@ -112,6 +119,7 @@ export const destinations = [
         price: 250,
         addedAt: '2026-06-18',
         bestMonth: 10,
+        bestMonths: [9, 10, 11],
         inStock: true,
         itemCode: 'US-006',
         image: 'images/ny-800w.jpg',
@@ -132,6 +140,7 @@ export const destinations = [
         price: 140,
         addedAt: '2026-09-03',
         bestMonth: 6,
+        bestMonths: [5, 6, 7],
         inStock: true,
         itemCode: 'ES-007',
         image: 'images/barcelona-800w.jpg',
@@ -152,6 +161,7 @@ export const destinations = [
         price: 230,
         addedAt: '2026-11-20',
         bestMonth: 9,
+        bestMonths: [8, 9, 10],
         inStock: true,
         itemCode: 'US-008',
         image: 'images/sanfrancisco-800w.jpg',
@@ -172,6 +182,7 @@ export const destinations = [
         price: 170,
         addedAt: '2026-10-05',
         bestMonth: 4,
+        bestMonths: [3, 4, 5],
         inStock: true,
         itemCode: 'IL-009',
         image: 'images/jerusalem-800w.jpg',
@@ -192,6 +203,7 @@ export const destinations = [
         price: 150,
         addedAt: '2026-10-21',
         bestMonth: 1,
+        bestMonths: [12, 1, 2],
         inStock: true,
         itemCode: 'AT-010',
         image: 'images/innsbruck-800w.jpg',
@@ -212,6 +224,7 @@ export const destinations = [
         price: 70,
         addedAt: '2026-11-02',
         bestMonth: 6,
+        bestMonths: [5, 6, 7],
         inStock: true,
         itemCode: 'CZ-011',
         image: 'images/jihlava-800w.jpg',
@@ -232,6 +245,7 @@ export const destinations = [
         price: 90,
         addedAt: '2026-11-15',
         bestMonth: 7,
+        bestMonths: [6, 7, 8],
         inStock: true,
         itemCode: 'PL-012',
         image: 'images/gdansk-800w.jpg',
