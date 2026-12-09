@@ -1,9 +1,10 @@
-import { SORT_KEYS } from './collection.js';
+// стан фільтрів описаний типами в src/types/filter-state.ts
+import { DEFAULT_STATE, SORT_KEYS } from './types/filter-state.js';
+import { REGIONS } from './types/destination.js';
  
-// ключі збігаються з атрибутами name полів форми фільтрів
-export const DEFAULT_STATE = { query: '', category: 'all', sort: 'title-asc' };
+export { DEFAULT_STATE };
  
-export const CATEGORIES = ['europe', 'asia', 'north-america', 'africa'];
+export const CATEGORIES = REGIONS;
  
 // значення з форми чи адреси перевіряємо на допустимість
 export function normalizeState(raw) {

@@ -1,10 +1,11 @@
+import { REGIONS } from './types/destination.js';
 const LOCALE = 'uk-UA';
-// колатор створюється один раз, бо порівняння викликається багато разів
+// Колатор створюється один раз, бо порівняння викликається багато разів.
 const collator = new Intl.Collator(LOCALE);
 export function normalize(text) {
-    return String(text).trim().toLocaleLowerCase(LOCALE);
+    return text.trim().toLocaleLowerCase(LOCALE);
 }
-// шукає в назві та описі, запит уже нормалізований
+// Шукає в назві та описі, запит уже нормалізований.
 function matchesNeedle(item, needle) {
     return normalize(item.title).includes(needle)
         || normalize(item.description).includes(needle);
@@ -19,7 +20,7 @@ export function filterByQuery(items, query) {
     }
     return items.filter((item) => matchesNeedle(item, needle));
 }
-// 'all' означає всі регіони
+// 'all' означає всі регіони.
 export function filterByCategory(items, category) {
     if (category === 'all') {
         return items.slice();
@@ -35,26 +36,29 @@ export function compareByPriceAsc(a, b) {
 export function compareByPriceDesc(a, b) {
     return compareByPriceAsc(b, a);
 }
-// дати РРРР-ММ-ДД порівнюються як рядки, нові спочатку
+// Дати РРРР-ММ-ДД порівнюються як рядки, нові спочатку.
 export function compareByDateDesc(a, b) {
     return b.addedAt.localeCompare(a.addedAt);
 }
+// satisfies перевіряє, що для кожного ключа сортування є функція порівняння,
+// і водночас зберігає точні типи значень.
 const COMPARATORS = {
     'title-asc': compareByTitle,
     'price-asc': compareByPriceAsc,
     'price-desc': compareByPriceDesc,
     'date-desc': compareByDateDesc,
 };
-export const SORT_KEYS = Object.keys(COMPARATORS);
+// Ключ має тип SortKey, тому невідомого значення сюди передати не можна:
+// перевірка рядка з форми лишається на межі програми, у модулі фільтрів.
 export function getComparator(sortKey) {
-    return COMPARATORS[sortKey] ?? compareByTitle;
+    return COMPARATORS[sortKey];
 }
-// спершу відкидаємо зайве, потім сортуємо менший масив
+// Спершу відкидаємо зайве, потім сортуємо менший масив.
 export function applyFilters(items, state) {
     return filterByCategory(filterByQuery(items, state.query), state.category)
         .toSorted(getComparator(state.sort));
 }
-// кількість, середній, мінімальний і максимальний бюджет за один прохід
+// Кількість, середній, мінімальний і максимальний бюджет за один прохід.
 export function calculateStats(items) {
     const initial = { count: 0, total: 0, min: Infinity, max: -Infinity, inStock: 0 };
     const acc = items.reduce((result, item) => ({
@@ -73,12 +77,29 @@ export function calculateStats(items) {
         inStock: acc.inStock,
     };
 }
-// кількість напрямків у кожному регіоні, регіони без напрямків мають 0
-export function countByCategory(items, categories) {
-    const initial = Object.fromEntries(categories.map((category) => [category, 0]));
-    return items.reduce((result, item) => ({
-        ...result,
-        [item.category]: (result[item.category] ?? 0) + 1,
-    }), initial);
+// Об'єкт нулів згадує кожен регіон, тому новий регіон у REGIONS
+// одразу стає помилкою компіляції саме тут.
+function createEmptyCounts() {
+    return { europe: 0, asia: 0, 'north-america': 0, africa: 0 };
 }
+// Кількість напрямків у кожному регіоні, регіони без напрямків мають 0.
+export function countByCategory(items) {
+    const counts = createEmptyCounts();
+    for (const item of items) {
+        counts[item.category] += 1;
+    }
+    return counts;
+}
+// Узагальнений пошук за ідентифікатором: працює з будь-яким типом, що має id.
+export function findById(items, id) {
+    return items.find((item) => item.id === id);
+}
+export function lookupItem(items, id) {
+    const item = id === null ? undefined : findById(items, id);
+    return item === undefined
+        ? { status: 'not-found', id }
+        : { status: 'found', item };
+}
+// Перелік регіонів для модулів, що лишилися на JavaScript.
+export const CATEGORY_VALUES = REGIONS;
 //# sourceMappingURL=collection.js.map

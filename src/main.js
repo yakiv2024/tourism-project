@@ -5,7 +5,6 @@ import { renderCatalog, describeNoResults } from './catalog.js';
 import { createCatalogClickHandler, updateFavoritesCounter } from './actions.js';
 import { applyFilters, calculateStats, countByCategory } from './collection.js';
 import {
-    CATEGORIES,
     DEFAULT_STATE,
     buildStateUrl,
     readFilterState,
@@ -38,7 +37,7 @@ function update() {
             : describeNoResults(state.query, categoryLabel),
         canReset: destinations.length > 0,
     });
-    renderStats(statsList, calculateStats(visible), countByCategory(visible, CATEGORIES));
+    renderStats(statsList, calculateStats(visible), countByCategory(visible));
     status.textContent = formatResultsCount(visible.length);
     window.history.replaceState(null, '', buildStateUrl(state, window.location.href));
 }
