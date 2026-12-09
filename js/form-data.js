@@ -1,19 +1,15 @@
 // перетворення даних форми на об'єкт моделі й заповнення форми з об'єкта
- 
 export function normalizeText(value) {
     return String(value ?? '').trim().replace(/\s+/g, ' ');
 }
- 
 function textOrNull(value) {
     const text = normalizeText(value);
     return text === '' ? null : text;
 }
- 
 function numberOrNull(value) {
     const text = normalizeText(value);
     return text === '' ? null : Number(text);
 }
- 
 // FormData → об'єкт за словником моделі docs/model.md
 export function formDataToItem(formData, { id }) {
     const bestMonths = formData.getAll('bestMonths').map(Number);
@@ -34,7 +30,6 @@ export function formDataToItem(formData, { id }) {
         climate: [],
     };
 }
- 
 export function formDataToReview(formData) {
     return {
         authorName: textOrNull(formData.get('authorName')),
@@ -49,7 +44,6 @@ export function formDataToReview(formData) {
         consent: formData.has('consent'),
     };
 }
- 
 // встановлює властивості полів, а не атрибути
 // відносний шлях до фото перетворюється на повну адресу, бо поле має type="url"
 export function fillForm(form, item, baseHref) {
@@ -68,4 +62,4 @@ export function fillForm(form, item, baseHref) {
         box.checked = months.includes(Number(box.value));
     }
 }
- 
+//# sourceMappingURL=form-data.js.map

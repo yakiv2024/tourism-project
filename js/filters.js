@@ -1,10 +1,7 @@
 import { SORT_KEYS } from './collection.js';
- 
 // ключі збігаються з атрибутами name полів форми фільтрів
 export const DEFAULT_STATE = { query: '', category: 'all', sort: 'title-asc' };
- 
 export const CATEGORIES = ['europe', 'asia', 'north-america', 'africa'];
- 
 // значення з форми чи адреси перевіряємо на допустимість
 export function normalizeState(raw) {
     const category = String(raw.category ?? DEFAULT_STATE.category);
@@ -15,7 +12,6 @@ export function normalizeState(raw) {
         sort: SORT_KEYS.includes(sort) ? sort : DEFAULT_STATE.sort,
     };
 }
- 
 export function readFilterState(form) {
     const data = new FormData(form);
     return normalizeState({
@@ -24,7 +20,6 @@ export function readFilterState(form) {
         sort: data.get('sort'),
     });
 }
- 
 // додаткове завдання: стан у параметрах адреси
 export function readStateFromUrl(search) {
     const params = new URLSearchParams(search);
@@ -34,19 +29,18 @@ export function readStateFromUrl(search) {
         sort: params.get('sort') ?? undefined,
     });
 }
- 
 export function buildStateUrl(state, href) {
     const url = new URL(href);
     for (const [key, value] of Object.entries(state)) {
         if (value === DEFAULT_STATE[key]) {
             url.searchParams.delete(key);
-        } else {
+        }
+        else {
             url.searchParams.set(key, value);
         }
     }
     return url.href;
 }
- 
 // виставляє поля форми за станом, наприклад після відкриття посилання з параметрами
 export function writeStateToForm(form, state) {
     form.elements.query.value = state.query;
@@ -55,4 +49,4 @@ export function writeStateToForm(form, state) {
         radio.checked = radio.value === state.category;
     }
 }
- 
+//# sourceMappingURL=filters.js.map

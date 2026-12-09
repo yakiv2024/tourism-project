@@ -1,0 +1,40 @@
+import { formatCategory, formatPrice } from './format.js';
+ 
+const averageFormat = new Intl.NumberFormat('uk-UA', {
+    style: 'currency',
+    currency: 'USD',
+    currencyDisplay: 'narrowSymbol',
+    maximumFractionDigits: 0,
+});
+ 
+const DASH = '–';
+ 
+function priceOrDash(value) {
+    return value === null ? DASH : formatPrice(value);
+}
+ 
+function createStat(term, value) {
+    const row = document.createElement('div');
+    row.className = 'stats__item';
+    const dt = document.createElement('dt');
+    dt.className = 'stats__term';
+    dt.textContent = term;
+    const dd = document.createElement('dd');
+    dd.className = 'stats__value';
+    dd.textContent = value;
+    row.append(dt, dd);
+    return row;
+}
+ 
+// заповнює <dl> статистикою відібраних напрямків
+export function renderStats(list, stats, byCategory) {
+    list.replaceChildren(
+        createStat('Напрямків', String(stats.count)),
+        createStat('Середній бюджет', stats.average === null ? DASH : averageFormat.format(stats.average)),
+        createStat('Найменший бюджет', priceOrDash(stats.min)),
+        createStat('Найбільший бюджет', priceOrDash(stats.max)),
+        createStat('Відкрито для туристів', String(stats.inStock)),
+        ...Object.entries(byCategory).map(([category, count]) => createStat(formatCategory(category), String(count))),
+    );
+}
+ 

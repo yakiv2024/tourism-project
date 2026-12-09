@@ -1,5 +1,4 @@
 import { createCard } from './card.js';
- 
 // порожній стан без класу catalog__item, щоб на нього не діяла підсітка картки
 export function createEmptyState(message, withReset) {
     const item = document.createElement('li');
@@ -18,7 +17,6 @@ export function createEmptyState(message, withReset) {
     }
     return item;
 }
- 
 // текст порожнього стану з умовами, за якими нічого не знайдено
 export function describeNoResults(query, categoryLabel) {
     const where = categoryLabel === null ? 'серед усіх регіонів' : `у регіоні «${categoryLabel}»`;
@@ -27,7 +25,6 @@ export function describeNoResults(query, categoryLabel) {
         ? `${where.charAt(0).toUpperCase()}${where.slice(1)} нічого не знайдено.`
         : `За запитом «${trimmed}» ${where} нічого не знайдено.`;
 }
- 
 // замінює вміст списку одним викликом replaceChildren і повертає кількість карток
 export function renderCatalog(list, items, template, options = {}) {
     const { query = '', favorites, emptyMessage = 'Нічого не знайдено.', canReset = false } = options;
@@ -39,4 +36,4 @@ export function renderCatalog(list, items, template, options = {}) {
     list.replaceChildren(...cards);
     return cards.length;
 }
- 
+//# sourceMappingURL=catalog.js.map

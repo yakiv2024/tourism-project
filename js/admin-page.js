@@ -5,7 +5,6 @@ import { ADMIN_DEPENDENCIES, ADMIN_RULES } from './validators.js';
 import { attachValidation } from './form-timing.js';
 import { formDataToItem } from './form-data.js';
 import { createCard } from './card.js';
- 
 const form = requireElement('#item-form');
 const summary = requireElement('#item-form-summary');
 const preview = requireElement('#preview');
@@ -13,7 +12,6 @@ const previewList = requireElement('#preview-list');
 const previewJson = requireElement('#preview-json');
 const status = requireElement('#form-status');
 const template = requireElement('#card-template');
- 
 attachValidation(form, {
     rules: ADMIN_RULES,
     dependencies: ADMIN_DEPENDENCIES,
@@ -32,4 +30,4 @@ attachValidation(form, {
         status.textContent = `Напрямок «${item.title}» показано в попередньому перегляді`;
     },
 });
- 
+//# sourceMappingURL=admin-page.js.map

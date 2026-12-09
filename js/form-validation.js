@@ -1,6 +1,5 @@
 // перевірка полів, показ помилок і зведення
 import { getNativeMessage } from './messages.js';
- 
 function controlsOf(form, name) {
     const control = form.elements.namedItem(name);
     if (control === null) {
@@ -8,12 +7,10 @@ function controlsOf(form, name) {
     }
     return control instanceof RadioNodeList ? [...control] : [control];
 }
- 
 // група: перемикачі або кілька прапорців з одним name
 function isGroup(controls) {
     return controls.length > 1 || controls[0]?.type === 'radio';
 }
- 
 // значення всіх полів форми для правил залежності
 export function readValues(form) {
     const data = new FormData(form);
@@ -25,15 +22,16 @@ export function readValues(form) {
         const controls = controlsOf(form, element.name);
         if (isGroup(controls)) {
             values[element.name] = data.getAll(element.name);
-        } else if (element.type === 'checkbox') {
+        }
+        else if (element.type === 'checkbox') {
             values[element.name] = element.checked;
-        } else {
+        }
+        else {
             values[element.name] = element.value;
         }
     }
     return values;
 }
- 
 // поле: спершу вбудований стан validity, потім власні правила до першої помилки
 export function validateField(field, rules, context) {
     field.setCustomValidity('');
@@ -51,7 +49,6 @@ export function validateField(field, rules, context) {
     }
     return '';
 }
- 
 // група: власні правила отримують масив позначених значень
 function validateGroup(controls, values, rules, context) {
     controls.forEach((control) => control.setCustomValidity(''));
@@ -65,7 +62,6 @@ function validateGroup(controls, values, rules, context) {
     }
     return '';
 }
- 
 export function validateControl(form, name, rules, baseContext) {
     const controls = controlsOf(form, name);
     const values = readValues(form);
@@ -74,11 +70,9 @@ export function validateControl(form, name, rules, baseContext) {
         ? validateGroup(controls, values, rules, context)
         : validateField(controls[0], rules, context);
 }
- 
 function errorElement(name) {
     return document.getElementById(`${name}-error`);
 }
- 
 export function showFieldError(form, name, message) {
     const element = errorElement(name);
     if (element === null) {
@@ -87,7 +81,6 @@ export function showFieldError(form, name, message) {
     element.textContent = message;
     controlsOf(form, name).forEach((control) => control.setAttribute('aria-invalid', 'true'));
 }
- 
 export function clearFieldError(form, name) {
     const element = errorElement(name);
     if (element === null) {
@@ -96,28 +89,25 @@ export function clearFieldError(form, name) {
     element.textContent = '';
     controlsOf(form, name).forEach((control) => control.removeAttribute('aria-invalid'));
 }
- 
 export function hasShownError(form, name) {
     return controlsOf(form, name)[0]?.getAttribute('aria-invalid') === 'true';
 }
- 
 // перевірити поле й одразу показати або зняти помилку
 export function checkAndShow(form, name, rules, context) {
     const message = validateControl(form, name, rules, context);
     if (message === '') {
         clearFieldError(form, name);
-    } else {
+    }
+    else {
         showFieldError(form, name, message);
     }
     return message;
 }
- 
 // унікальні name полів, для яких у розмітці є елемент помилки
 export function validatableNames(form) {
     const names = [...form.elements].map((element) => element.name).filter(Boolean);
     return [...new Set(names)].filter((name) => errorElement(name) !== null);
 }
- 
 // назва поля для зведення: текст label або legend групи
 function labelOf(form, control) {
     const group = control.closest('fieldset');
@@ -127,22 +117,20 @@ function labelOf(form, control) {
     const label = form.querySelector(`label[for="${control.id}"]`) ?? control.closest('label');
     return label.textContent.trim().replace(/\s+/g, ' ');
 }
- 
 // повна перевірка: повертає масив { name, id, label, message }
 export function validateForm(form, rules, context) {
     return validatableNames(form)
         .map((name) => {
-            const control = controlsOf(form, name)[0];
-            return {
-                name,
-                id: control.id,
-                label: labelOf(form, control),
-                message: checkAndShow(form, name, rules, context),
-            };
-        })
+        const control = controlsOf(form, name)[0];
+        return {
+            name,
+            id: control.id,
+            label: labelOf(form, control),
+            message: checkAndShow(form, name, rules, context),
+        };
+    })
         .filter((error) => error.message !== '');
 }
- 
 export function renderErrorSummary(summary, errors) {
     if (errors.length === 0) {
         summary.hidden = true;
@@ -165,7 +153,6 @@ export function renderErrorSummary(summary, errors) {
     summary.replaceChildren(title, list);
     summary.hidden = false;
 }
- 
 export function clearAllErrors(form, summary) {
     validatableNames(form).forEach((name) => {
         controlsOf(form, name).forEach((control) => control.setCustomValidity(''));
@@ -173,4 +160,4 @@ export function clearAllErrors(form, summary) {
     });
     renderErrorSummary(summary, []);
 }
- 
+//# sourceMappingURL=form-validation.js.map

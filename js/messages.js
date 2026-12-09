@@ -8,7 +8,6 @@ function missing(field) {
     }
     return field.tagName === 'SELECT' ? 'Оберіть значення зі списку' : 'Заповніть це поле';
 }
- 
 const MESSAGES = {
     valueMissing: missing,
     badInput: () => 'Введіть число',
@@ -26,9 +25,8 @@ const MESSAGES = {
         : `Значення має бути не більше ${field.max}`),
     stepMismatch: (field) => `Введіть ціле число з кроком ${field.step}`,
 };
- 
 export function getNativeMessage(field) {
     const failed = Object.keys(MESSAGES).find((key) => field.validity[key]);
     return failed === undefined ? '' : MESSAGES[failed](field);
 }
- 
+//# sourceMappingURL=messages.js.map

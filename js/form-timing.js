@@ -1,21 +1,11 @@
 // момент перевірки: «пізно повідомити, швидко зняти»
 // усі обробники на формі, поле визначається через event.target
-import {
-    checkAndShow,
-    clearAllErrors,
-    hasShownError,
-    renderErrorSummary,
-    validateForm,
-} from './form-validation.js';
- 
+import { checkAndShow, clearAllErrors, hasShownError, renderErrorSummary, validateForm, } from './form-validation.js';
 const CHANGE_TYPES = new Set(['checkbox', 'radio', 'select-one']);
- 
 export function attachValidation(form, options) {
     const { rules, dependencies = {}, getContext, summary, onSuccess, onReset } = options;
- 
     // без JavaScript атрибута novalidate немає, і працює вбудована перевірка
     form.noValidate = true;
- 
     function recheckDependents(name) {
         for (const dependent of dependencies[name] ?? []) {
             if (hasShownError(form, dependent)) {
@@ -23,7 +13,6 @@ export function attachValidation(form, options) {
             }
         }
     }
- 
     form.addEventListener('input', (event) => {
         const { name, type } = event.target;
         if (!name || CHANGE_TYPES.has(type)) {
@@ -34,7 +23,6 @@ export function attachValidation(form, options) {
         }
         recheckDependents(name);
     });
- 
     form.addEventListener('focusout', (event) => {
         const { name, type } = event.target;
         if (!name || CHANGE_TYPES.has(type) || type === 'submit' || type === 'reset') {
@@ -42,7 +30,6 @@ export function attachValidation(form, options) {
         }
         checkAndShow(form, name, rules, getContext());
     });
- 
     form.addEventListener('change', (event) => {
         const { name, type } = event.target;
         if (!name || !CHANGE_TYPES.has(type)) {
@@ -51,7 +38,6 @@ export function attachValidation(form, options) {
         checkAndShow(form, name, rules, getContext());
         recheckDependents(name);
     });
- 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const errors = validateForm(form, rules, getContext());
@@ -62,7 +48,6 @@ export function attachValidation(form, options) {
         }
         onSuccess(form);
     });
- 
     form.addEventListener('reset', (event) => {
         clearAllErrors(form, summary);
         if (onReset) {
@@ -71,4 +56,4 @@ export function attachValidation(form, options) {
         }
     });
 }
- 
+//# sourceMappingURL=form-timing.js.map

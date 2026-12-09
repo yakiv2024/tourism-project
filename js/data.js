@@ -1,7 +1,6 @@
 // Дані каталогу «Світ Подорожей».
 // Назви полів збігаються зі словником моделі docs/model.md.
 // Модуль містить лише дані, без логіки.
- 
 export const destinations = [
     {
         id: 'kyoto',
@@ -246,4 +245,4 @@ export const destinations = [
         ],
     },
 ];
- 
+//# sourceMappingURL=data.js.map

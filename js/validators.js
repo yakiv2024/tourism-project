@@ -1,18 +1,14 @@
 // власні правила валідації: чисті функції (value, context) → текст помилки або ''
 // поточна дата приходить у context.today, тому функції не викликають new Date()
 import { normalize } from './collection.js';
- 
 export function validateTitleUnique(value, context) {
     const needle = normalize(value);
     if (needle === '') {
         return '';
     }
-    const duplicate = context.items.some(
-        (item) => item.id !== context.currentId && normalize(item.title) === needle,
-    );
+    const duplicate = context.items.some((item) => item.id !== context.currentId && normalize(item.title) === needle);
     return duplicate ? 'Напрямок з такою назвою вже є в каталозі' : '';
 }
- 
 // довжина після trim: minlength рахує пробіли й не перевіряє значення, встановлені скриптом
 export function minTrimmedLength(min) {
     return (value) => {
@@ -22,39 +18,32 @@ export function minTrimmedLength(min) {
             : '';
     };
 }
- 
 export function requiredTrimmed(message) {
     return (value) => (String(value).trim() === '' ? message : '');
 }
- 
 export function validateNotInFuture(value, context) {
     return value !== '' && value > context.today
         ? 'Дата додавання не може бути в майбутньому'
         : '';
 }
- 
 export function validatePositive(value) {
     return value !== '' && Number(value) <= 0 ? 'Денний бюджет має бути більшим за нуль' : '';
 }
- 
 // група прапорців: value – масив позначених значень
 export function validateAtLeastOne(message) {
     return (values) => (values.length === 0 ? message : '');
 }
- 
 // залежність: відкритий для туристів напрямок обов'язково має код
 export function validateCodeForOpen(value, context) {
     return context.values.inStock && String(value).trim() === ''
         ? 'Для напрямку, відкритого для туристів, вкажіть код'
         : '';
 }
- 
 export function validateFutureDate(value, context) {
     return value !== '' && value <= context.today
         ? 'Дата поїздки має бути в майбутньому'
         : '';
 }
- 
 // залежність: повернення після виїзду
 export function validateAfterStart(value, context) {
     const start = context.values.tripStart;
@@ -62,7 +51,6 @@ export function validateAfterStart(value, context) {
         ? 'Дата повернення має бути пізніше за дату виїзду'
         : '';
 }
- 
 // правила за атрибутами name полів форми адміністратора
 export const ADMIN_RULES = {
     title: [minTrimmedLength(3), validateTitleUnique],
@@ -73,10 +61,8 @@ export const ADMIN_RULES = {
     description: [minTrimmedLength(10)],
     itemCode: [validateCodeForOpen],
 };
- 
 // поле → поля, які треба перевірити повторно після його зміни
 export const ADMIN_DEPENDENCIES = { inStock: ['itemCode'] };
- 
 export const REVIEW_RULES = {
     authorName: [minTrimmedLength(2)],
     tripStart: [validateFutureDate],
@@ -84,6 +70,5 @@ export const REVIEW_RULES = {
     rating: [validateAtLeastOne('Оберіть оцінку подорожі')],
     comment: [requiredTrimmed('Напишіть коментар'), minTrimmedLength(10)],
 };
- 
 export const REVIEW_DEPENDENCIES = { tripStart: ['tripEnd'] };
- 
+//# sourceMappingURL=validators.js.map
