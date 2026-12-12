@@ -2,18 +2,11 @@
 // перевірка instanceof виконується під час виконання і водночас звужує тип результату.
 // Якщо елемента немає або він іншого типу, помилка видна одразу й називає селектор.
  
-// тимчасове перевантаження для модулів, що ще на JavaScript; вилучається в завершальному коміті
-export function requireElement(selector: string): Element;
 export function requireElement<T extends Element>(
     selector: string,
     type: new () => T,
-    root?: ParentNode,
-): T;
-export function requireElement(
-    selector: string,
-    type: new () => Element = Element,
     root: ParentNode = document,
-): Element {
+): T {
     const element = root.querySelector(selector);
     if (!(element instanceof type)) {
         throw new Error(`Не знайдено елемент ${selector} потрібного типу`);

@@ -1,7 +1,7 @@
 // Пошук обов'язкового елемента. Другий параметр – клас очікуваного елемента:
 // перевірка instanceof виконується під час виконання і водночас звужує тип результату.
 // Якщо елемента немає або він іншого типу, помилка видна одразу й називає селектор.
-export function requireElement(selector, type = Element, root = document) {
+export function requireElement(selector, type, root = document) {
     const element = root.querySelector(selector);
     if (!(element instanceof type)) {
         throw new Error(`Не знайдено елемент ${selector} потрібного типу`);
