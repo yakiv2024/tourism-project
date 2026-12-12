@@ -1,7 +1,7 @@
 import { normalize } from './collection.js';
  
 // повертає рядки й елемент <mark>, які вставляються як вузли, а не як розмітка
-export function createHighlightedText(text, query) {
+export function createHighlightedText(text: string, query: string): (string | HTMLElement)[] {
     const needle = normalize(query);
     const index = text.toLocaleLowerCase('uk-UA').indexOf(needle);
     if (needle === '' || index === -1) {

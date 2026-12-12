@@ -1,11 +1,16 @@
-// Пошук обов'язкового елемента: якщо його немає, помилка видна одразу в консолі,
-// а не перетворюється на «мовчазну» порожню сторінку.
-export function requireElement(selector, root = document) {
+// Пошук обов'язкового елемента. Другий параметр – клас очікуваного елемента:
+// перевірка instanceof виконується під час виконання і водночас звужує тип результату.
+// Якщо елемента немає або він іншого типу, помилка видна одразу й називає селектор.
+export function requireElement(selector, type = Element, root = document) {
     const element = root.querySelector(selector);
-    if (element === null) {
-        throw new Error(`Не знайдено обов'язковий елемент: ${selector}`);
+    if (!(element instanceof type)) {
+        throw new Error(`Не знайдено елемент ${selector} потрібного типу`);
     }
     return element;
+}
+// усі елементи за селектором, відфільтровані за класом: масив точного типу без твердження
+export function requireElements(selector, type, root = document) {
+    return Array.from(root.querySelectorAll(selector)).filter((element) => element instanceof type);
 }
 // повідомлення «не знайдено» з посиланням для будь-якої сторінки
 export function createNotFoundMessage(text, href, linkText) {

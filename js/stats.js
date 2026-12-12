@@ -1,3 +1,4 @@
+import { REGIONS } from './types/destination.js';
 import { formatCategory, formatPrice } from './format.js';
 const averageFormat = new Intl.NumberFormat('uk-UA', {
     style: 'currency',
@@ -22,7 +23,8 @@ function createStat(term, value) {
     return row;
 }
 // заповнює <dl> статистикою відібраних напрямків
+// регіони беруться з масиву REGIONS, тому ключ завжди має тип Region
 export function renderStats(list, stats, byCategory) {
-    list.replaceChildren(createStat('Напрямків', String(stats.count)), createStat('Середній бюджет', stats.average === null ? DASH : averageFormat.format(stats.average)), createStat('Найменший бюджет', priceOrDash(stats.min)), createStat('Найбільший бюджет', priceOrDash(stats.max)), createStat('Відкрито для туристів', String(stats.inStock)), ...Object.entries(byCategory).map(([category, count]) => createStat(formatCategory(category), String(count))));
+    list.replaceChildren(createStat('Напрямків', String(stats.count)), createStat('Середній бюджет', stats.average === null ? DASH : averageFormat.format(stats.average)), createStat('Найменший бюджет', priceOrDash(stats.min)), createStat('Найбільший бюджет', priceOrDash(stats.max)), createStat('Відкрито для туристів', String(stats.inStock)), ...REGIONS.map((region) => createStat(formatCategory(region), String(byCategory[region]))));
 }
 //# sourceMappingURL=stats.js.map
