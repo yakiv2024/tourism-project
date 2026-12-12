@@ -50,10 +50,13 @@ export const ADMIN_RULES = {
     title: [minTrimmedLength(3), validateTitleUnique],
     price: [validatePositive],
     addedAt: [validateNotInFuture],
-    bestMonths: [validateAtLeastOne('Оберіть щонайменше один місяць найкращого сезону')],
     imageAlt: [minTrimmedLength(5)],
     description: [minTrimmedLength(10)],
     itemCode: [validateCodeForOpen],
+};
+// Правила груп прапорців окремо: вони отримують масив значень, а не рядок.
+export const ADMIN_GROUP_RULES = {
+    bestMonths: [validateAtLeastOne('Оберіть щонайменше один місяць найкращого сезону')],
 };
 // Поле → поля, які треба перевірити повторно після його зміни.
 export const ADMIN_DEPENDENCIES = { inStock: ['itemCode'] };
@@ -62,8 +65,11 @@ export const REVIEW_RULES = {
     authorName: [minTrimmedLength(2)],
     tripStart: [validateFutureDate],
     tripEnd: [validateAfterStart],
-    rating: [validateAtLeastOne('Оберіть оцінку подорожі')],
     comment: [requiredTrimmed('Напишіть коментар'), minTrimmedLength(10)],
+};
+// група перемикачів оцінки
+export const REVIEW_GROUP_RULES = {
+    rating: [validateAtLeastOne('Оберіть оцінку подорожі')],
 };
 export const REVIEW_DEPENDENCIES = { tripStart: ['tripEnd'] };
 //# sourceMappingURL=validators.js.map

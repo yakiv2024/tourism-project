@@ -1,65 +1,90 @@
-// перетворення даних форми на об'єкт моделі й заповнення форми з об'єкта
-export function normalizeText(value) {
-    return String(value ?? '').trim().replace(/\s+/g, ' ');
-}
-function textOrNull(value) {
-    const text = normalizeText(value);
+import { requireElement, requireElements } from './dom.js';
+import { requireField } from './form-fields.js';
+import { isCategory, isMonth } from './guards.js';
+import { normalizeSpaces, parseOptionalNumber, readAllText, readText, } from './form-values.js';
+// текст біля поля, якщо значення не вдалося розібрати (розмітку могли змінити)
+export const PARSE_ERROR_MESSAGE = 'Не вдалося розібрати значення поля. Перевірте його й спробуйте ще раз';
+function textOrNull(data, name) {
+    const text = normalizeSpaces(readText(data, name));
     return text === '' ? null : text;
 }
-function numberOrNull(value) {
-    const text = normalizeText(value);
-    return text === '' ? null : Number(text);
+// кожне значення групи прапорців перетворюється на число й перевіряється;
+// одне неприпустиме значення робить усю групу неприпустимою
+export function readMonths(data) {
+    const months = [];
+    for (const text of readAllText(data, 'bestMonths')) {
+        const month = parseOptionalNumber(text);
+        if (month === null || !isMonth(month)) {
+            return null;
+        }
+        months.push(month);
+    }
+    return months;
 }
 // FormData → об'єкт за словником моделі docs/model.md
-export function formDataToItem(formData, { id }) {
-    const bestMonths = formData.getAll('bestMonths').map(Number);
+export function formDataToItem(data, id) {
+    const category = readText(data, 'category');
+    if (!isCategory(category)) {
+        return { ok: false, field: 'category' };
+    }
+    const price = parseOptionalNumber(readText(data, 'price'));
+    if (price === null) {
+        return { ok: false, field: 'price' };
+    }
+    const bestMonths = readMonths(data);
+    const bestMonth = bestMonths?.[0];
+    if (bestMonths === null || bestMonth === undefined) {
+        return { ok: false, field: 'bestMonths' };
+    }
     return {
-        id,
-        title: normalizeText(formData.get('title')),
-        category: normalizeText(formData.get('category')),
-        price: numberOrNull(formData.get('price')),
-        addedAt: normalizeText(formData.get('addedAt')),
-        bestMonths,
-        bestMonth: bestMonths[0] ?? null,
-        inStock: formData.has('inStock'),
-        itemCode: textOrNull(formData.get('itemCode')),
-        image: textOrNull(formData.get('image')),
-        imageSmall: textOrNull(formData.get('image')),
-        imageAlt: normalizeText(formData.get('imageAlt')),
-        description: normalizeText(formData.get('description')),
-        climate: [],
+        ok: true,
+        item: {
+            id,
+            title: normalizeSpaces(readText(data, 'title')),
+            category,
+            price,
+            addedAt: normalizeSpaces(readText(data, 'addedAt')),
+            bestMonths,
+            bestMonth,
+            inStock: data.has('inStock'),
+            itemCode: textOrNull(data, 'itemCode'),
+            image: textOrNull(data, 'image'),
+            imageSmall: textOrNull(data, 'image'),
+            imageAlt: normalizeSpaces(readText(data, 'imageAlt')),
+            description: normalizeSpaces(readText(data, 'description')),
+            climate: [],
+        },
     };
 }
-export function formDataToReview(formData) {
+export function formDataToReview(data) {
     return {
-        authorName: textOrNull(formData.get('authorName')),
-        email: normalizeText(formData.get('email')),
-        phone: textOrNull(formData.get('phone')),
-        tripStart: normalizeText(formData.get('tripStart')),
-        tripEnd: normalizeText(formData.get('tripEnd')),
-        persons: numberOrNull(formData.get('persons')),
-        rating: numberOrNull(formData.get('rating')),
-        tripType: textOrNull(formData.get('tripType')),
-        comment: normalizeText(formData.get('comment')),
-        consent: formData.has('consent'),
+        authorName: textOrNull(data, 'authorName'),
+        email: normalizeSpaces(readText(data, 'email')),
+        phone: textOrNull(data, 'phone'),
+        tripStart: normalizeSpaces(readText(data, 'tripStart')),
+        tripEnd: normalizeSpaces(readText(data, 'tripEnd')),
+        persons: parseOptionalNumber(readText(data, 'persons')),
+        rating: parseOptionalNumber(readText(data, 'rating')),
+        tripType: textOrNull(data, 'tripType'),
+        comment: normalizeSpaces(readText(data, 'comment')),
+        consent: data.has('consent'),
     };
 }
 // встановлює властивості полів, а не атрибути
 // відносний шлях до фото перетворюється на повну адресу, бо поле має type="url"
 export function fillForm(form, item, baseHref) {
-    const months = item.bestMonths ?? [item.bestMonth];
-    form.elements.namedItem('id').value = item.id;
-    form.elements.title.value = item.title;
-    form.elements.category.value = item.category;
-    form.elements.price.value = String(item.price);
-    form.elements.addedAt.value = item.addedAt;
-    form.elements.image.value = item.image ? new URL(item.image, baseHref).href : '';
-    form.elements.imageAlt.value = item.imageAlt ?? '';
-    form.elements.description.value = item.description;
-    form.elements.inStock.checked = item.inStock;
-    form.elements.itemCode.value = item.itemCode ?? '';
-    for (const box of form.querySelectorAll('input[name="bestMonths"]')) {
-        box.checked = months.includes(Number(box.value));
+    requireField(form, 'id').value = item.id;
+    requireField(form, 'title').value = item.title;
+    requireField(form, 'category').value = item.category;
+    requireField(form, 'price').value = String(item.price);
+    requireField(form, 'addedAt').value = item.addedAt;
+    requireField(form, 'image').value = item.image === '' ? '' : new URL(item.image, baseHref).href;
+    requireField(form, 'imageAlt').value = item.imageAlt;
+    requireField(form, 'description').value = item.description;
+    requireElement('[name="inStock"]', HTMLInputElement, form).checked = item.inStock;
+    requireField(form, 'itemCode').value = item.itemCode ?? '';
+    for (const box of requireElements('input[name="bestMonths"]', HTMLInputElement, form)) {
+        box.checked = item.bestMonths.some((month) => String(month) === box.value);
     }
 }
 //# sourceMappingURL=form-data.js.map

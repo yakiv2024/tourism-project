@@ -1,42 +1,42 @@
-// момент перевірки: «пізно повідомити, швидко зняти»
-// усі обробники на формі, поле визначається через event.target
+import { isFormField } from './form-fields.js';
 import { checkAndShow, clearAllErrors, hasShownError, renderErrorSummary, validateForm, } from './form-validation.js';
 const CHANGE_TYPES = new Set(['checkbox', 'radio', 'select-one']);
 export function attachValidation(form, options) {
-    const { rules, dependencies = {}, getContext, summary, onSuccess, onReset } = options;
+    const { rules, getContext, summary, onSuccess, onReset } = options;
     // без JavaScript атрибута novalidate немає, і працює вбудована перевірка
     form.noValidate = true;
     function recheckDependents(name) {
-        for (const dependent of dependencies[name] ?? []) {
+        for (const dependent of rules.dependencies.get(name) ?? []) {
             if (hasShownError(form, dependent)) {
                 checkAndShow(form, dependent, rules, getContext());
             }
         }
     }
     form.addEventListener('input', (event) => {
-        const { name, type } = event.target;
-        if (!name || CHANGE_TYPES.has(type)) {
+        const field = event.target;
+        if (!isFormField(field) || !field.name || CHANGE_TYPES.has(field.type)) {
             return;
         }
-        if (hasShownError(form, name)) {
-            checkAndShow(form, name, rules, getContext());
+        if (hasShownError(form, field.name)) {
+            checkAndShow(form, field.name, rules, getContext());
         }
-        recheckDependents(name);
+        recheckDependents(field.name);
     });
     form.addEventListener('focusout', (event) => {
-        const { name, type } = event.target;
-        if (!name || CHANGE_TYPES.has(type) || type === 'submit' || type === 'reset') {
+        const field = event.target;
+        if (!isFormField(field) || !field.name || CHANGE_TYPES.has(field.type)
+            || field.type === 'submit' || field.type === 'reset') {
             return;
         }
-        checkAndShow(form, name, rules, getContext());
+        checkAndShow(form, field.name, rules, getContext());
     });
     form.addEventListener('change', (event) => {
-        const { name, type } = event.target;
-        if (!name || !CHANGE_TYPES.has(type)) {
+        const field = event.target;
+        if (!isFormField(field) || !field.name || !CHANGE_TYPES.has(field.type)) {
             return;
         }
-        checkAndShow(form, name, rules, getContext());
-        recheckDependents(name);
+        checkAndShow(form, field.name, rules, getContext());
+        recheckDependents(field.name);
     });
     form.addEventListener('submit', (event) => {
         event.preventDefault();

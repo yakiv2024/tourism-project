@@ -1,3 +1,4 @@
+import { requireElement } from './dom.js';
 import { formatAvailability, formatCategory, formatDate, formatMonth, formatPrecipitation, formatPrice, formatTemperature, } from './format.js';
 function createSpecRow(term, value) {
     const row = document.createElement('div');
@@ -11,10 +12,19 @@ function createSpecRow(term, value) {
     row.append(dt, dd);
     return row;
 }
-function createValue(tagName, text, attributes) {
-    const element = document.createElement(tagName);
-    element.textContent = text;
-    Object.assign(element, attributes);
+// ціна в елементі <data>: машинне значення у властивості value
+function createPrice(price) {
+    const element = document.createElement('data');
+    element.className = 'specs__price';
+    element.value = String(price);
+    element.textContent = formatPrice(price);
+    return element;
+}
+// дата в елементі <time>: машинне значення у властивості dateTime
+function createDate(addedAt) {
+    const element = document.createElement('time');
+    element.dateTime = addedAt;
+    element.textContent = formatDate(addedAt);
     return element;
 }
 // рядок таблиці клімату, місяць у <th scope="row">
@@ -34,25 +44,22 @@ function createClimateRow(entry) {
 }
 // заповнює шаблон сторінки деталей
 export function createDetails(item, template) {
-    const fragment = template.content.cloneNode(true);
-    const article = fragment.querySelector('.destination');
+    const fragment = document.importNode(template.content, true);
+    const article = requireElement('.destination', HTMLElement, fragment);
     article.dataset.id = item.id;
     article.dataset.inStock = String(item.inStock);
-    article.querySelector('.destination__title').textContent = item.title;
-    const image = article.querySelector('.destination__image');
+    requireElement('.destination__title', HTMLHeadingElement, article).textContent = item.title;
+    const image = requireElement('.destination__image', HTMLImageElement, article);
     image.src = item.image;
     image.alt = item.imageAlt;
-    article.querySelector('.destination__caption').textContent = item.imageAlt;
-    article.querySelector('.specs').append(createSpecRow('Регіон', formatCategory(item.category)), createSpecRow('Денний бюджет', createValue('data', formatPrice(item.price), {
-        className: 'specs__price',
-        value: String(item.price),
-    })), createSpecRow('Найкращий сезон', formatMonth(item.bestMonth)), createSpecRow('Статус', formatAvailability(item.inStock)), createSpecRow('Код напрямку', item.itemCode), createSpecRow('Додано до каталогу', createValue('time', formatDate(item.addedAt), {
-        dateTime: item.addedAt,
-    })));
-    article.querySelector('.destination__description').textContent = item.description;
-    article.querySelector('.data-table caption').textContent = `Клімат за сезонами: ${item.title}`;
-    article.querySelector('.data-table tbody').append(...item.climate.map(createClimateRow));
-    return fragment.firstElementChild;
+    requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
+    requireElement('.specs', HTMLDListElement, article).append(createSpecRow('Регіон', formatCategory(item.category)), createSpecRow('Денний бюджет', createPrice(item.price)), createSpecRow('Найкращий сезон', formatMonth(item.bestMonth)), createSpecRow('Статус', formatAvailability(item.inStock)), createSpecRow('Код напрямку', item.itemCode ?? '–'), createSpecRow('Додано до каталогу', createDate(item.addedAt)));
+    requireElement('.destination__description', HTMLParagraphElement, article).textContent = item.description;
+    requireElement('.data-table caption', HTMLTableCaptionElement, article)
+        .textContent = `Клімат за сезонами: ${item.title}`;
+    requireElement('.data-table tbody', HTMLTableSectionElement, article)
+        .append(...item.climate.map(createClimateRow));
+    return article;
 }
 // якщо напрямок не знайдено
 export function createNotFound() {
@@ -71,7 +78,19 @@ export function createNotFound() {
     section.append(title, text, back);
     return section;
 }
-export function renderDetails(root, item, template) {
-    root.replaceChildren(item ? createDetails(item, template) : createNotFound());
+// switch за status: у гілці 'not-found' поля item немає, тож звернутися до нього неможливо
+export function renderDetails(root, result, template) {
+    switch (result.status) {
+        case 'found':
+            root.replaceChildren(createDetails(result.item, template));
+            break;
+        case 'not-found':
+            root.replaceChildren(createNotFound());
+            break;
+        default: {
+            const unreachable = result;
+            throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
+        }
+    }
 }
 //# sourceMappingURL=details.js.map

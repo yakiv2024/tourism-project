@@ -3,25 +3,30 @@ import { destinations } from './data.js';
 import { requireElement } from './dom.js';
 import { renderDetails } from './details.js';
 import { lookupItem } from './collection.js';
+import { readItemId } from './form-values.js';
 const SITE_NAME = 'Світ Подорожей';
-const root = requireElement('#details-root');
-const template = requireElement('#details-template');
-const crumb = requireElement('.breadcrumbs__item[aria-current="page"]');
-const toc = requireElement('.toc');
-const review = requireElement('#review');
-// id з адреси може бути будь-яким, тому пошук винесено в чисту функцію
-const id = new URLSearchParams(window.location.search).get('id');
-const result = lookupItem(destinations, id);
-const item = result.status === 'found' ? result.item : null;
-renderDetails(root, item, template);
-if (result.status === 'found') {
-    document.title = `${result.item.title} – ${SITE_NAME}`;
-    crumb.textContent = result.item.title;
-}
-else {
-    document.title = `Позицію не знайдено – ${SITE_NAME}`;
-    crumb.textContent = 'Позицію не знайдено';
-    toc.hidden = true;
-    review.hidden = true;
+const root = requireElement('#details-root', HTMLDivElement);
+const template = requireElement('#details-template', HTMLTemplateElement);
+const crumb = requireElement('.breadcrumbs__item[aria-current="page"]', HTMLLIElement);
+const toc = requireElement('.toc', HTMLElement);
+const review = requireElement('#review', HTMLElement);
+// id з адреси може бути будь-яким (string | null), тому пошук винесено в чисту функцію
+const result = lookupItem(destinations, readItemId(window.location.search));
+renderDetails(root, result, template);
+switch (result.status) {
+    case 'found':
+        document.title = `${result.item.title} – ${SITE_NAME}`;
+        crumb.textContent = result.item.title;
+        break;
+    case 'not-found':
+        document.title = `Позицію не знайдено – ${SITE_NAME}`;
+        crumb.textContent = 'Позицію не знайдено';
+        toc.hidden = true;
+        review.hidden = true;
+        break;
+    default: {
+        const unreachable = result;
+        throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
+    }
 }
 //# sourceMappingURL=details-page.js.map

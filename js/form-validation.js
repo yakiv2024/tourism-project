@@ -1,36 +1,62 @@
-// перевірка полів, показ помилок і зведення
+import { getFields, isFormField } from './form-fields.js';
+import { readAllText } from './form-values.js';
 import { getNativeMessage } from './messages.js';
+// об'єкти правил із validators.ts перетворюються на Map один раз під час запуску сторінки
+export function createFormRules(fields, groups, dependencies) {
+    return {
+        fields: new Map(Object.entries(fields)),
+        groups: new Map(Object.entries(groups)),
+        dependencies: new Map(Object.entries(dependencies)),
+    };
+}
+export function getRules(rules, name) {
+    return rules.fields.get(name) ?? [];
+}
+export function getGroupRules(rules, name) {
+    return rules.groups.get(name) ?? [];
+}
+// namedItem повертає RadioNodeList для групи й Element для окремого поля
 function controlsOf(form, name) {
     const control = form.elements.namedItem(name);
     if (control === null) {
         return [];
     }
-    return control instanceof RadioNodeList ? [...control] : [control];
+    if (control instanceof RadioNodeList) {
+        return Array.from(control).filter(isFormField);
+    }
+    return isFormField(control) ? [control] : [];
 }
 // група: перемикачі або кілька прапорців з одним name
 function isGroup(controls) {
-    return controls.length > 1 || controls[0]?.type === 'radio';
+    const first = controls[0];
+    return controls.length > 1 || (first instanceof HTMLInputElement && first.type === 'radio');
 }
 // значення всіх полів форми для правил залежності
 export function readValues(form) {
     const data = new FormData(form);
     const values = {};
-    for (const element of form.elements) {
-        if (!element.name || element.type === 'submit' || element.type === 'reset') {
+    for (const field of getFields(form)) {
+        if (field.name === '' || field.type === 'submit' || field.type === 'reset') {
             continue;
         }
-        const controls = controlsOf(form, element.name);
-        if (isGroup(controls)) {
-            values[element.name] = data.getAll(element.name);
+        if (isGroup(controlsOf(form, field.name))) {
+            values[field.name] = readAllText(data, field.name);
         }
-        else if (element.type === 'checkbox') {
-            values[element.name] = element.checked;
+        else if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+            values[field.name] = field.checked;
         }
         else {
-            values[element.name] = element.value;
+            values[field.name] = field.value;
         }
     }
     return values;
+}
+// значення поля як рядок для правил; непозначений прапорець дає порожній рядок
+function fieldValue(field) {
+    if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+        return field.checked ? field.value : '';
+    }
+    return field.value;
 }
 // поле: спершу вбудований стан validity, потім власні правила до першої помилки
 export function validateField(field, rules, context) {
@@ -39,8 +65,8 @@ export function validateField(field, rules, context) {
     if (nativeMessage !== '') {
         return nativeMessage;
     }
-    const value = field.type === 'checkbox' ? field.checked : field.value;
-    for (const rule of rules[field.name] ?? []) {
+    const value = fieldValue(field);
+    for (const rule of getRules(rules, field.name)) {
         const message = rule(value, context);
         if (message !== '') {
             field.setCustomValidity(message);
@@ -50,13 +76,16 @@ export function validateField(field, rules, context) {
     return '';
 }
 // група: власні правила отримують масив позначених значень
-function validateGroup(controls, values, rules, context) {
+function validateGroup(controls, data, rules, context) {
     controls.forEach((control) => control.setCustomValidity(''));
-    const name = controls[0].name;
-    for (const rule of rules[name] ?? []) {
-        const message = rule(values[name], context);
+    const first = controls[0];
+    if (first === undefined) {
+        return '';
+    }
+    for (const rule of getGroupRules(rules, first.name)) {
+        const message = rule(readAllText(data, first.name), context);
         if (message !== '') {
-            controls[0].setCustomValidity(message);
+            first.setCustomValidity(message);
             return message;
         }
     }
@@ -64,11 +93,14 @@ function validateGroup(controls, values, rules, context) {
 }
 export function validateControl(form, name, rules, baseContext) {
     const controls = controlsOf(form, name);
-    const values = readValues(form);
-    const context = { ...baseContext, values };
+    const first = controls[0];
+    if (first === undefined) {
+        return '';
+    }
+    const context = { ...baseContext, values: readValues(form) };
     return isGroup(controls)
-        ? validateGroup(controls, values, rules, context)
-        : validateField(controls[0], rules, context);
+        ? validateGroup(controls, new FormData(form), rules, context)
+        : validateField(first, rules, context);
 }
 function errorElement(name) {
     return document.getElementById(`${name}-error`);
@@ -105,31 +137,30 @@ export function checkAndShow(form, name, rules, context) {
 }
 // унікальні name полів, для яких у розмітці є елемент помилки
 export function validatableNames(form) {
-    const names = [...form.elements].map((element) => element.name).filter(Boolean);
+    const names = getFields(form).map((field) => field.name).filter((name) => name !== '');
     return [...new Set(names)].filter((name) => errorElement(name) !== null);
 }
 // назва поля для зведення: текст label або legend групи
 function labelOf(form, control) {
-    const group = control.closest('fieldset');
-    if (control.type === 'radio' || (control.type === 'checkbox' && controlsOf(form, control.name).length > 1)) {
-        return group.querySelector('legend').textContent.trim();
+    if (isGroup(controlsOf(form, control.name))) {
+        const legend = control.closest('fieldset')?.querySelector('legend');
+        return legend?.textContent?.trim() ?? control.name;
     }
     const label = form.querySelector(`label[for="${control.id}"]`) ?? control.closest('label');
-    return label.textContent.trim().replace(/\s+/g, ' ');
+    return label?.textContent?.trim().replace(/\s+/g, ' ') ?? control.name;
 }
 // повна перевірка: повертає масив { name, id, label, message }
 export function validateForm(form, rules, context) {
-    return validatableNames(form)
-        .map((name) => {
+    return validatableNames(form).flatMap((name) => {
         const control = controlsOf(form, name)[0];
-        return {
-            name,
-            id: control.id,
-            label: labelOf(form, control),
-            message: checkAndShow(form, name, rules, context),
-        };
-    })
-        .filter((error) => error.message !== '');
+        if (control === undefined) {
+            return [];
+        }
+        const message = checkAndShow(form, name, rules, context);
+        return message === ''
+            ? []
+            : [{ name, id: control.id, label: labelOf(form, control), message }];
+    });
 }
 export function renderErrorSummary(summary, errors) {
     if (errors.length === 0) {
