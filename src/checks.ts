@@ -2,6 +2,8 @@
 // Виконується в Node.js командою npm run checks і видаляється перед фінальним комітом.
 // Якщо у виводі немає рядків Assertion failed, усі перевірки пройдено.
 import { destinations } from './data.js';
+import { isCardAction } from './actions.js';
+import { DEFAULT_STATE, readFilterState } from './filters.js';
 import { isCategory, isCategoryFilter, isMonth, isSortKey } from './guards.js';
 import { normalizeSpaces, parseOptionalNumber, readAllText, readItemId, readText } from './form-values.js';
 import {
@@ -164,6 +166,32 @@ function checkFormValues(): void {
     console.assert(readItemId('') === null, 'відсутній параметр id дає null');
 }
  
+function checkFilters(): void {
+    console.assert(isCardAction('favorite'), 'isCardAction приймає наявну дію');
+    console.assert(!isCardAction('Favorite'), 'isCardAction не приймає інший регістр');
+    console.assert(!isCardAction(undefined), 'isCardAction відхиляє undefined (немає data-action)');
+    console.assert(!isCardAction(''), 'isCardAction відхиляє порожній рядок');
+ 
+    const forged = readFilterState(toFormData({ query: 'рим', category: 'juice', sort: 'random' }));
+    console.assert(
+        forged.category === DEFAULT_STATE.category && forged.sort === DEFAULT_STATE.sort,
+        'підроблені значення категорії й сортування замінюються значеннями за замовчуванням',
+    );
+    console.assert(forged.query === 'рим', 'пошуковий запит зберігається');
+ 
+    const empty = readFilterState(new FormData());
+    console.assert(
+        empty.query === '' && empty.category === 'all' && empty.sort === 'title-asc',
+        'порожній FormData дає стан за замовчуванням, а не рядки "null"',
+    );
+ 
+    const valid = readFilterState(toFormData({ query: '', category: 'asia', sort: 'price-desc' }));
+    console.assert(
+        valid.category === 'asia' && valid.sort === 'price-desc',
+        'коректні значення проходять без змін',
+    );
+}
+ 
 function main(): void {
     checkCollection();
     checkLookup();
@@ -171,6 +199,7 @@ function main(): void {
     checkValidators();
     checkGuards();
     checkFormValues();
+    checkFilters();
     console.log('checks.ts: перевірки виконано');
 }
  

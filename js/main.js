@@ -1,4 +1,3 @@
-// точка входу каталогу: стан, обробники форми й одна функція оновлення
 import { destinations } from './data.js';
 import { requireElement } from './dom.js';
 import { renderCatalog, describeNoResults } from './catalog.js';
@@ -8,12 +7,12 @@ import { DEFAULT_STATE, buildStateUrl, readFilterState, readStateFromUrl, writeS
 import { debounce } from './debounce.js';
 import { renderStats } from './stats.js';
 import { formatCategory, formatResultsCount } from './format.js';
-const form = requireElement('.filters');
-const list = requireElement('.catalog__list');
-const template = requireElement('#card-template');
-const counter = requireElement('#favorites-counter');
-const status = requireElement('#results-status');
-const statsList = requireElement('.stats__list');
+const form = requireElement('.filters', HTMLFormElement);
+const list = requireElement('.catalog__list', HTMLUListElement);
+const template = requireElement('#card-template', HTMLTemplateElement);
+const counter = requireElement('#favorites-counter', HTMLParagraphElement);
+const status = requireElement('#results-status', HTMLParagraphElement);
+const statsList = requireElement('.stats__list', HTMLDListElement);
 const favorites = new Set();
 let state = readStateFromUrl(window.location.search);
 writeStateToForm(form, state);
@@ -37,17 +36,19 @@ function setState(next) {
     update();
 }
 function updateFromForm() {
-    setState(readFilterState(form));
+    setState(readFilterState(new FormData(form)));
 }
 const updateFromSearch = debounce(updateFromForm, 250);
 // пошук чекає паузи у введенні, регіон і сортування застосовуються одразу
 form.addEventListener('input', (event) => {
-    if (event.target.name === 'query') {
+    if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
         updateFromSearch();
     }
 });
 form.addEventListener('change', (event) => {
-    if (event.target.name !== 'query') {
+    const target = event.target;
+    const isFilterControl = target instanceof HTMLInputElement || target instanceof HTMLSelectElement;
+    if (isFilterControl && target.name !== 'query') {
         updateFromForm();
     }
 });
@@ -60,7 +61,7 @@ form.addEventListener('submit', (event) => {
 form.addEventListener('reset', () => {
     setState({ ...DEFAULT_STATE });
 });
-list.addEventListener('click', createCatalogClickHandler({
+list.addEventListener('click', createCatalogClickHandler(list, {
     counter,
     favorites,
     onReset: () => form.reset(),
