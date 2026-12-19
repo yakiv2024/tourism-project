@@ -65,9 +65,13 @@
                 <li><a href="#characteristics" class="toc__link">Характеристики</a></li>
                 <li><a href="#overview" class="toc__link">Загальний огляд</a></li>
                 <li><a href="#climate" class="toc__link">Клімат</a></li>
+                <li><a href="#reviews" class="toc__link">Відгуки</a></li>
+                <li><a href="#related" class="toc__link">Схожі напрямки</a></li>
                 <li><a href="#review" class="toc__link">Відгук туриста</a></li>
             </ul>
         </nav>
+ 
+        <p id="details-status" class="details-status" role="status" aria-live="polite"></p>
  
         <div id="details-root" class="details-root">
             <noscript>
@@ -113,11 +117,60 @@
                     </table>
                 </section>
  
+                <section id="reviews" class="destination__section" aria-labelledby="reviews-title">
+                    <h2 id="reviews-title">Відгуки</h2>
+                    <div class="traveler-reviews__content"></div>
+                </section>
+ 
+                <section id="related" class="destination__section" aria-labelledby="related-title">
+                    <h2 id="related-title">Схожі напрямки</h2>
+                    <div class="related__content"></div>
+                </section>
+ 
                 <p class="destination__back">
                     <a href="index.html" class="button button--secondary">Повернутися до каталогу</a>
                 </p>
             </article>
         </template>
+ 
+        <template id="card-template">
+                <li class="catalog__item">
+                    <article class="card">
+                        <h2 class="card__title">
+                            <a href="details.html" class="card__title-link"></a>
+                        </h2>
+ 
+                        <p class="card__media">
+                            <img
+                                class="card__image"
+                                src="images/placeholder.svg"
+                                width="320"
+                                height="210"
+                                alt=""
+                                loading="lazy"
+                            >
+                        </p>
+ 
+                        <p class="card__description" hidden></p>
+ 
+                        <div class="card__footer">
+                            <p class="card__tags">
+                                <span class="card__region"></span>
+                                <span class="card__badge">Найкращий сезон: <span class="card__season"></span></span>
+                                <span class="card__status"></span>
+                            </p>
+                            <div class="card__meta">
+                                <p class="card__budget">Денний бюджет: <data class="card__price" value="0"></data></p>
+                                <p class="card__actions">
+                                    <button type="button" class="card__action card__action--favorite" data-action="favorite" aria-pressed="false">У вибране</button>
+                                    <button type="button" class="card__action" data-action="toggle-description" aria-expanded="false">Показати опис</button>
+                                </p>
+                                <p class="card__date">Додано <time datetime="2026-01-01"></time></p>
+                            </div>
+                        </div>
+                    </article>
+                </li>
+            </template>
  
         <section id="review" class="review" aria-labelledby="review-title">
             <h2 id="review-title">Відгук туриста</h2>

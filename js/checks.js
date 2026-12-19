@@ -3,7 +3,9 @@ import { delay } from './delay.js';
 import { NotFoundError, ServiceError, isAbortError } from './errors.js';
 import { isRating } from './guards.js';
 import { isDestination, isReview, parseList, parseOne } from './parse.js';
-import { DEFAULT_SOURCE, createMockService } from './mock-service.js';
+import { createLatestRequest, withTimeout } from './latest-request.js';
+import { isSimilarBudget, loadDetails, selectRelated } from './details-loader.js';
+import { DEFAULT_MOCK_OPTIONS, DEFAULT_SOURCE, createMockService, readMockOptions } from './mock-service.js';
 async function captureError(promise) {
     try {
         await promise;
@@ -97,11 +99,97 @@ async function checkService() {
     controller.abort();
     console.assert(isAbortError(await pending), 'запит до сервісу можна скасувати');
 }
+async function checkLatestRequest() {
+    const nextSignal = createLatestRequest();
+    const service = createMockService({ ...FAST, minDelayMs: 40, maxDelayMs: 40 });
+    const first = captureError(service.searchDestinations('к', nextSignal()));
+    const secondSignal = nextSignal();
+    const second = service.searchDestinations('кіото', secondSignal);
+    const firstError = await first;
+    console.assert(isAbortError(firstError), 'перший запит скасовується другим');
+    const result = await second;
+    console.assert(result.length === 1 && !secondSignal.aborted, 'другий запит виконується');
+    const outer = new AbortController();
+    const limited = withTimeout(outer.signal, 20);
+    const timeoutError = await captureError(delay(500, limited));
+    console.assert(timeoutError instanceof DOMException && timeoutError.name === 'TimeoutError' && !outer.signal.aborted, 'withTimeout спрацьовує як TimeoutError, не скасовуючи зовнішній сигнал');
+    const user = new AbortController();
+    const userLimited = withTimeout(user.signal, 500);
+    const pending = captureError(delay(500, userLimited));
+    user.abort();
+    const userError = await pending;
+    console.assert(userError instanceof DOMException && userError.name === 'AbortError' && user.signal.aborted, 'скасування зовні дає AbortError і позначає зовнішній сигнал');
+}
+async function checkDetails() {
+    const service = createMockService(FAST);
+    const data = await loadDetails(service, 'kyoto');
+    console.assert(data.item.id === 'kyoto', 'loadDetails повертає напрямок');
+    console.assert(data.reviews !== null && data.reviews.length === 2, 'loadDetails повертає відгуки');
+    console.assert(data.related.length <= 3 && data.related.every((item) => item.category === 'asia' && item.id !== 'kyoto'), 'схожі напрямки з того самого регіону без поточного');
+    const withoutReviews = await loadDetails({
+        ...service,
+        getReviews: () => Promise.reject(new ServiceError('відгуки недоступні')),
+    }, 'kyoto');
+    console.assert(withoutReviews.reviews === null && withoutReviews.item.id === 'kyoto', 'loadDetails повертає reviews: null, коли відгуки недоступні');
+    const notFound = await captureError(loadDetails(service, 'x9'));
+    console.assert(notFound instanceof NotFoundError && notFound.id === 'x9', 'loadDetails відхиляється з NotFoundError для неіснуючої позиції');
+    const empty = await loadDetails(service, 'gdansk');
+    console.assert(empty.reviews !== null && empty.reviews.length === 0, 'порожній масив відгуків відрізняється від null');
+    console.assert(isSimilarBudget(100, 130) && isSimilarBudget(100, 70), 'межі ±30 % включено');
+    console.assert(!isSimilarBudget(100, 131) && !isSimilarBudget(100, 69), 'за межами ±30 % не схоже');
+    const base = destinations[0];
+    if (base !== undefined) {
+        const related = selectRelated(base, destinations);
+        console.assert(related.every((item) => item.category === base.category && item.id !== base.id), 'selectRelated не повертає поточний напрямок і чужі регіони');
+        console.assert(related.length <= 3, 'selectRelated повертає не більше трьох');
+    }
+}
+function checkMockOptions() {
+    const normal = readMockOptions('');
+    console.assert(normal.minDelayMs === 300 && normal.maxDelayMs === 1200 && normal.failureRate === 0, 'без параметрів діють значення за замовчуванням');
+    const custom = readMockOptions('?delay=500&failureRate=0.5');
+    console.assert(custom.minDelayMs === 500 && custom.maxDelayMs === 500 && custom.failureRate === 0.5, 'readMockOptions читає delay і failureRate');
+    const broken = readMockOptions('?delay=abc&failureRate=2');
+    console.assert(broken.minDelayMs === DEFAULT_MOCK_OPTIONS.minDelayMs && broken.failureRate === 0, 'некоректні параметри ігноруються');
+    const negative = readMockOptions('?delay=-5&failureRate=-1');
+    console.assert(negative.minDelayMs === 300 && negative.failureRate === 0, 'від’ємні значення ігноруються');
+    const partial = readMockOptions('?failureRate=1&delay=');
+    console.assert(partial.failureRate === 1 && partial.minDelayMs === 300, 'порожній параметр ігнорується окремо від коректного');
+}
+async function measure(action) {
+    const started = performance.now();
+    await action();
+    return performance.now() - started;
+}
+async function checkTiming() {
+    const service = createMockService({ ...FAST, minDelayMs: 100, maxDelayMs: 100 });
+    const ids = ['kyoto', 'rome', 'paris'];
+    const runSequential = async () => {
+        for (const id of ids) {
+            await service.getDestination(id);
+        }
+    };
+    const runParallel = () => Promise.all(ids.map((id) => service.getDestination(id)));
+    await runParallel();
+    let sequential = Infinity;
+    let parallel = Infinity;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        sequential = Math.min(sequential, await measure(runSequential));
+        parallel = Math.min(parallel, await measure(runParallel));
+    }
+    console.log(`послідовно: ${Math.round(sequential)} мс`);
+    console.log(`паралельно: ${Math.round(parallel)} мс`);
+    console.assert(parallel * 2 <= sequential, 'паралельне виконання щонайменше вдвічі швидше');
+}
 async function main() {
     await checkDelay();
     checkErrors();
     checkParse();
     await checkService();
+    await checkLatestRequest();
+    await checkDetails();
+    checkMockOptions();
+    await checkTiming();
     console.log('checks.ts: перевірки виконано');
 }
 await main();

@@ -1,37 +1,69 @@
-// точка входу сторінки деталей
-import { destinations } from './data.js';
 import { requireElement } from './dom.js';
-import { renderDetails } from './details.js';
-import { lookupItem } from './collection.js';
+import { createFailure, createNotFound, renderDetails } from './details.js';
+import { loadDetails } from './details-loader.js';
+import { NotFoundError } from './errors.js';
+import { createMockService, readMockOptions } from './mock-service.js';
 import { readItemId } from './form-values.js';
  
 const SITE_NAME = 'Світ Подорожей';
+const DETAILS_TIMEOUT_MS = 10000;
  
 const root = requireElement('#details-root', HTMLDivElement);
 const template = requireElement('#details-template', HTMLTemplateElement);
+const cardTemplate = requireElement('#card-template', HTMLTemplateElement);
 const crumb = requireElement('.breadcrumbs__item[aria-current="page"]', HTMLLIElement);
 const toc = requireElement('.toc', HTMLElement);
 const review = requireElement('#review', HTMLElement);
+const status = requireElement('#details-status', HTMLParagraphElement);
  
-// id з адреси може бути будь-яким (string | null), тому пошук винесено в чисту функцію
-const result = lookupItem(destinations, readItemId(window.location.search));
+const service = createMockService(readMockOptions(window.location.search));
  
-renderDetails(root, result, template);
+function showNotFound(): void {
+    root.replaceChildren(createNotFound());
+    document.title = `Позицію не знайдено – ${SITE_NAME}`;
+    crumb.textContent = 'Позицію не знайдено';
+    toc.hidden = true;
+    review.hidden = true;
+}
  
-switch (result.status) {
-    case 'found':
-        document.title = `${result.item.title} – ${SITE_NAME}`;
-        crumb.textContent = result.item.title;
-        break;
-    case 'not-found':
-        document.title = `Позицію не знайдено – ${SITE_NAME}`;
-        crumb.textContent = 'Позицію не знайдено';
-        toc.hidden = true;
-        review.hidden = true;
-        break;
-    default: {
-        const unreachable: never = result;
-        throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
+function showFailure(error: unknown): void {
+    const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+    root.replaceChildren(createFailure(timedOut
+        ? 'Сервіс відповідає занадто довго. Оновіть сторінку або поверніться до каталогу.'
+        : 'Сервіс тимчасово недоступний. Оновіть сторінку або поверніться до каталогу.'));
+    document.title = `Помилка завантаження – ${SITE_NAME}`;
+    crumb.textContent = 'Помилка завантаження';
+    toc.hidden = true;
+    review.hidden = true;
+}
+ 
+async function showPage(): Promise<void> {
+    const id = readItemId(window.location.search);
+    if (id === null) {
+        showNotFound();
+        return;
+    }
+    status.textContent = 'Завантаження…';
+    root.setAttribute('aria-busy', 'true');
+    const started = performance.now();
+    try {
+        const data = await loadDetails(service, id, AbortSignal.timeout(DETAILS_TIMEOUT_MS));
+        renderDetails(root, data, template, cardTemplate);
+        document.title = `${data.item.title} – ${SITE_NAME}`;
+        crumb.textContent = data.item.title;
+        console.log(`Завантаження сторінки деталей: ${Math.round(performance.now() - started)} мс`);
+    } catch (error) {
+        if (error instanceof NotFoundError) {
+            showNotFound();
+        } else {
+            showFailure(error);
+            console.error(error);
+        }
+    } finally {
+        status.textContent = '';
+        root.removeAttribute('aria-busy');
     }
 }
+ 
+void showPage();
  

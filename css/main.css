@@ -1744,3 +1744,73 @@
     }
 }
  
+ 
+/* ЛР13. Стан завантаження й помилки каталогу */
+@layer components {
+ 
+    .catalog__list[aria-busy="true"] {
+        min-block-size: 8rem;
+        opacity: 0.55;
+        transition: opacity 0.2s;
+    }
+ 
+    .catalog__empty--error {
+        border-color: var(--color-error);
+        color: var(--color-error);
+    }
+}
+ 
+/* ЛР13. Відгуки, схожі напрямки та стан завантаження сторінки деталей */
+@layer components {
+ 
+    .details-status:empty {
+        display: none;
+    }
+ 
+    .details-root[aria-busy="true"] {
+        min-block-size: 8rem;
+    }
+ 
+    .traveler-reviews__list {
+        display: grid;
+        gap: var(--space-m);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+ 
+    .traveler-reviews__item {
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+    }
+ 
+    .traveler-reviews__author {
+        margin-block: 0 var(--space-s);
+        font-size: 1.1rem;
+    }
+ 
+    .traveler-reviews__date {
+        margin-block-end: 0;
+        color: var(--color-text-muted);
+    }
+ 
+    .traveler-reviews__message {
+        padding: var(--space-m);
+        border: 2px dashed var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+    }
+ 
+    .related__list {
+        margin-block: var(--space-m) 0;
+    }
+ 
+    .not-found--failure {
+        border-color: var(--color-error);
+    }
+}
+ 
+ 

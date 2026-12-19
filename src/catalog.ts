@@ -8,7 +8,6 @@ export interface CatalogOptions {
     canReset?: boolean;
 }
  
-// порожній стан без класу catalog__item, щоб на нього не діяла підсітка картки
 export function createEmptyState(message: string, withReset: boolean): HTMLLIElement {
     const item = document.createElement('li');
     item.className = 'catalog__empty';
@@ -27,7 +26,16 @@ export function createEmptyState(message: string, withReset: boolean): HTMLLIEle
     return item;
 }
  
-// текст порожнього стану з умовами, за якими нічого не знайдено
+export function createErrorState(message: string): HTMLLIElement {
+    const item = document.createElement('li');
+    item.className = 'catalog__empty catalog__empty--error';
+    const text = document.createElement('p');
+    text.className = 'catalog__empty-text';
+    text.textContent = message;
+    item.append(text);
+    return item;
+}
+ 
 export function describeNoResults(query: string, categoryLabel: string | null): string {
     const where = categoryLabel === null ? 'серед усіх регіонів' : `у регіоні «${categoryLabel}»`;
     const trimmed = query.trim();
@@ -36,7 +44,6 @@ export function describeNoResults(query: string, categoryLabel: string | null): 
         : `За запитом «${trimmed}» ${where} нічого не знайдено.`;
 }
  
-// замінює вміст списку одним викликом replaceChildren і повертає кількість карток
 export function renderCatalog(
     list: HTMLElement,
     items: readonly Destination[],

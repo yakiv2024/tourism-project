@@ -1,3 +1,4 @@
+import { createCard } from './card.js';
 import { requireElement } from './dom.js';
 import { formatAvailability, formatCategory, formatDate, formatMonth, formatPrecipitation, formatPrice, formatTemperature, } from './format.js';
 function createSpecRow(term, value) {
@@ -12,7 +13,6 @@ function createSpecRow(term, value) {
     row.append(dt, dd);
     return row;
 }
-// ціна в елементі <data>: машинне значення у властивості value
 function createPrice(price) {
     const element = document.createElement('data');
     element.className = 'specs__price';
@@ -20,14 +20,12 @@ function createPrice(price) {
     element.textContent = formatPrice(price);
     return element;
 }
-// дата в елементі <time>: машинне значення у властивості dateTime
 function createDate(addedAt) {
     const element = document.createElement('time');
     element.dateTime = addedAt;
     element.textContent = formatDate(addedAt);
     return element;
 }
-// рядок таблиці клімату, місяць у <th scope="row">
 function createClimateRow(entry) {
     const row = document.createElement('tr');
     const month = document.createElement('th');
@@ -42,7 +40,6 @@ function createClimateRow(entry) {
     row.append(month, temperature, precipitation);
     return row;
 }
-// заповнює шаблон сторінки деталей
 export function createDetails(item, template) {
     const fragment = document.importNode(template.content, true);
     const article = requireElement('.destination', HTMLElement, fragment);
@@ -61,7 +58,6 @@ export function createDetails(item, template) {
         .append(...item.climate.map(createClimateRow));
     return article;
 }
-// якщо напрямок не знайдено
 export function createNotFound() {
     const section = document.createElement('section');
     section.className = 'not-found';
@@ -78,19 +74,65 @@ export function createNotFound() {
     section.append(title, text, back);
     return section;
 }
-// switch за status: у гілці 'not-found' поля item немає, тож звернутися до нього неможливо
-export function renderDetails(root, result, template) {
-    switch (result.status) {
-        case 'found':
-            root.replaceChildren(createDetails(result.item, template));
-            break;
-        case 'not-found':
-            root.replaceChildren(createNotFound());
-            break;
-        default: {
-            const unreachable = result;
-            throw new Error(`Невідомий результат пошуку ${String(unreachable)}`);
-        }
+export function createFailure(message) {
+    const section = document.createElement('section');
+    section.className = 'not-found not-found--failure';
+    const title = document.createElement('h1');
+    title.textContent = 'Не вдалося завантажити напрямок';
+    const text = document.createElement('p');
+    text.textContent = message;
+    const back = document.createElement('p');
+    const link = document.createElement('a');
+    link.href = 'index.html';
+    link.className = 'button button--secondary';
+    link.textContent = 'Повернутися до каталогу';
+    back.append(link);
+    section.append(title, text, back);
+    return section;
+}
+function createReviewItem(review) {
+    const item = document.createElement('li');
+    item.className = 'traveler-reviews__item';
+    const author = document.createElement('h3');
+    author.className = 'traveler-reviews__author';
+    author.textContent = `${review.author}, оцінка ${review.rating} із 5`;
+    const text = document.createElement('p');
+    text.textContent = review.text;
+    const date = document.createElement('p');
+    date.className = 'traveler-reviews__date';
+    date.append(createDate(review.date));
+    item.append(author, text, date);
+    return item;
+}
+export function createReviews(reviews) {
+    if (reviews === null || reviews.length === 0) {
+        const message = document.createElement('p');
+        message.className = 'traveler-reviews__message';
+        message.textContent = reviews === null ? 'Відгуки тимчасово недоступні' : 'Відгуків поки немає';
+        return message;
     }
+    const list = document.createElement('ul');
+    list.className = 'traveler-reviews__list';
+    list.append(...reviews.map(createReviewItem));
+    return list;
+}
+export function createRelated(related, cardTemplate) {
+    if (related.length === 0) {
+        const message = document.createElement('p');
+        message.textContent = 'Схожих напрямків поки немає';
+        return message;
+    }
+    const list = document.createElement('ul');
+    list.className = 'catalog__list related__list';
+    list.append(...related.map((item) => createCard(item, cardTemplate, { withActions: false })));
+    return list;
+}
+export function renderDetails(root, data, template, cardTemplate) {
+    const article = createDetails(data.item, template);
+    requireElement('.traveler-reviews__content', HTMLDivElement, article)
+        .replaceChildren(createReviews(data.reviews));
+    requireElement('.related__content', HTMLDivElement, article)
+        .replaceChildren(createRelated(data.related, cardTemplate));
+    root.replaceChildren(article);
 }
 //# sourceMappingURL=details.js.map

@@ -4,6 +4,7 @@ import { filterByCategory, filterByQuery, findById } from './collection.js';
 import { delay } from './delay.js';
 import { NotFoundError, ServiceError } from './errors.js';
 import { isDestination, isReview, parseList, parseOne } from './parse.js';
+import { parseOptionalNumber } from './form-values.js';
 export const DEFAULT_MOCK_OPTIONS = {
     minDelayMs: 300,
     maxDelayMs: 1200,
@@ -11,6 +12,21 @@ export const DEFAULT_MOCK_OPTIONS = {
     random: Math.random,
 };
 export const DEFAULT_SOURCE = { destinations, reviews };
+const MAX_DEBUG_DELAY_MS = 60000;
+export function readMockOptions(search) {
+    const params = new URLSearchParams(search);
+    const delayMs = parseOptionalNumber(params.get('delay') ?? '');
+    const failureRate = parseOptionalNumber(params.get('failureRate') ?? '');
+    const options = { ...DEFAULT_MOCK_OPTIONS };
+    if (delayMs !== null && delayMs >= 0 && delayMs <= MAX_DEBUG_DELAY_MS) {
+        options.minDelayMs = delayMs;
+        options.maxDelayMs = delayMs;
+    }
+    if (failureRate !== null && failureRate >= 0 && failureRate <= 1) {
+        options.failureRate = failureRate;
+    }
+    return options;
+}
 function pickDelay(options) {
     return options.minDelayMs + options.random() * (options.maxDelayMs - options.minDelayMs);
 }

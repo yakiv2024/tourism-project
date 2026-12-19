@@ -13,18 +13,15 @@ import { createHighlightedText } from './highlight.js';
 export interface CardOptions {
     query?: string;
     favorites?: ReadonlySet<string>;
+    withActions?: boolean;
 }
  
-// Створює елемент картки з об'єкта даних за шаблоном.
-// Дані виводяться лише через textContent, атрибути й властивості, рядок ніколи не розбирається як розмітка.
-// Шаблон клонується через importNode: результат має тип DocumentFragment, а не загальний Node.
-// Функція нікуди не вставляє картку: це вирішує код, що її викликав.
 export function createCard(
     item: Destination,
     template: HTMLTemplateElement,
     options: CardOptions = {},
 ): HTMLLIElement {
-    const { query = '', favorites = new Set<string>() } = options;
+    const { query = '', favorites = new Set<string>(), withActions = true } = options;
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
     const card = requireElement('.card', HTMLElement, listItem);
@@ -65,6 +62,10 @@ export function createCard(
  
     const toggle = requireElement('[data-action="toggle-description"]', HTMLButtonElement, card);
     toggle.setAttribute('aria-controls', descriptionId);
+ 
+    if (!withActions) {
+        requireElement('.card__actions', HTMLParagraphElement, card).remove();
+    }
  
     return listItem;
 }

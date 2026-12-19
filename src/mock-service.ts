@@ -7,32 +7,50 @@ import { filterByCategory, filterByQuery, findById } from './collection.js';
 import { delay } from './delay.js';
 import { NotFoundError, ServiceError } from './errors.js';
 import { isDestination, isReview, parseList, parseOne } from './parse.js';
-
+import { parseOptionalNumber } from './form-values.js';
+ 
 export interface MockOptions {
     minDelayMs: number;
     maxDelayMs: number;
     failureRate: number;
     random: () => number;
 }
-
+ 
 export const DEFAULT_MOCK_OPTIONS: MockOptions = {
     minDelayMs: 300,
     maxDelayMs: 1200,
     failureRate: 0,
     random: Math.random,
 };
-
+ 
 export interface MockSource {
     destinations: readonly Destination[];
     reviews: readonly Review[];
 }
-
+ 
 export const DEFAULT_SOURCE: MockSource = { destinations, reviews };
-
+ 
+const MAX_DEBUG_DELAY_MS = 60000;
+ 
+export function readMockOptions(search: string): MockOptions {
+    const params = new URLSearchParams(search);
+    const delayMs = parseOptionalNumber(params.get('delay') ?? '');
+    const failureRate = parseOptionalNumber(params.get('failureRate') ?? '');
+    const options: MockOptions = { ...DEFAULT_MOCK_OPTIONS };
+    if (delayMs !== null && delayMs >= 0 && delayMs <= MAX_DEBUG_DELAY_MS) {
+        options.minDelayMs = delayMs;
+        options.maxDelayMs = delayMs;
+    }
+    if (failureRate !== null && failureRate >= 0 && failureRate <= 1) {
+        options.failureRate = failureRate;
+    }
+    return options;
+}
+ 
 function pickDelay(options: MockOptions): number {
     return options.minDelayMs + options.random() * (options.maxDelayMs - options.minDelayMs);
 }
-
+ 
 async function respond(
     body: unknown,
     options: MockOptions,
@@ -44,7 +62,7 @@ async function respond(
     }
     return JSON.stringify(body);
 }
-
+ 
 export function createMockService(
     options: MockOptions = DEFAULT_MOCK_OPTIONS,
     source: MockSource = DEFAULT_SOURCE,
@@ -79,3 +97,4 @@ export function createMockService(
         },
     };
 }
+ 
