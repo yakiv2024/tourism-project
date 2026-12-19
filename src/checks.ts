@@ -3,6 +3,8 @@ import { delay } from './delay.js';
 import { NotFoundError, ServiceError, isAbortError } from './errors.js';
 import { isRating } from './guards.js';
 import { isDestination, isReview, parseList, parseOne } from './parse.js';
+import { DEFAULT_SOURCE, createMockService } from './mock-service.js';
+import type { MockOptions } from './mock-service.js';
 
 async function captureError(promise: Promise<unknown>): Promise<unknown> {
     try {
@@ -86,10 +88,51 @@ function checkParse(): void {
     console.assert(syntaxError instanceof ServiceError && syntaxError.cause instanceof SyntaxError, 'некоректний JSON дає ServiceError з cause');
 }
 
+const FAST: MockOptions = { minDelayMs: 5, maxDelayMs: 5, failureRate: 0, random: () => 0.5 };
+
+async function checkService(): Promise<void> {
+    const service = createMockService(FAST);
+    const all = await service.getDestinations();
+    console.assert(all.length === destinations.length, 'сервіс повертає всі напрямки');
+
+    const kyoto = await service.getDestination('kyoto');
+    console.assert(kyoto.title === 'Кіото, Японія', 'getDestination повертає напрямок за id');
+
+    const missing = await captureError(service.getDestination('x9'));
+    console.assert(missing instanceof NotFoundError && missing.id === 'x9', 'getDestination для неіснуючого id відхиляється з NotFoundError');
+
+    const failing = createMockService({ ...FAST, failureRate: 1 });
+    const failure = await captureError(failing.getDestinations());
+    console.assert(failure instanceof ServiceError && !(failure instanceof NotFoundError), 'failureRate 1 дає ServiceError, але не NotFoundError');
+
+    const failureOnMissing = await captureError(failing.getDestination('x9'));
+    console.assert(!(failureOnMissing instanceof NotFoundError), 'збій має пріоритет над NotFoundError');
+
+    const europe = await service.getDestinationsByCategory('europe');
+    console.assert(europe.length > 0 && europe.every((item) => item.category === 'europe'), 'getDestinationsByCategory повертає лише вибраний регіон');
+
+    const found = await service.searchDestinations('кіото');
+    console.assert(found.length === 1 && found[0]?.id === 'kyoto', 'searchDestinations шукає за назвою');
+    const byDescription = await service.searchDestinations('гейш');
+    console.assert(byDescription.some((item) => item.id === 'kyoto'), 'searchDestinations шукає за описом');
+    console.assert((await service.searchDestinations('')).length === all.length, 'порожній запит повертає всі напрямки');
+
+    const kyotoReviews = await service.getReviews('kyoto');
+    console.assert(kyotoReviews.length === 2 && kyotoReviews.every((review) => review.destinationId === 'kyoto'), 'getReviews повертає відгуки лише цього напрямку');
+    console.assert((await service.getReviews('gdansk')).length === 0, 'для напрямку без відгуків повертається порожній масив');
+    console.assert(DEFAULT_SOURCE.reviews.length >= 6, 'у даних щонайменше шість відгуків');
+
+    const controller = new AbortController();
+    const pending = captureError(createMockService({ ...FAST, minDelayMs: 500, maxDelayMs: 500 }).getDestinations(controller.signal));
+    controller.abort();
+    console.assert(isAbortError(await pending), 'запит до сервісу можна скасувати');
+}
+
 async function main(): Promise<void> {
     await checkDelay();
     checkErrors();
     checkParse();
+    await checkService();
     console.log('checks.ts: перевірки виконано');
 }
 
