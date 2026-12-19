@@ -1,13 +1,9 @@
-// Функції-перевірки переліків моделі: приймають довільне значення з форми чи адреси
-// й або звужують його до типу моделі, або відхиляють.
-// Допустимі значення беруться з масивів у src/types, тому їх не доводиться повторювати.
 import { MONTHS, REGIONS } from './types/destination.js';
 import { SORT_KEYS } from './types/filter-state.js';
-// some з порівнянням ===, а не includes: includes масиву літералів не приймає довільний рядок
+import { RATINGS } from './types/review.js';
 export function isCategory(value) {
     return REGIONS.some((region) => region === value);
 }
-// у фільтрі до регіонів додається значення «усі регіони»
 export function isCategoryFilter(value) {
     return value === 'all' || isCategory(value);
 }
@@ -16,5 +12,8 @@ export function isSortKey(value) {
 }
 export function isMonth(value) {
     return MONTHS.some((month) => month === value);
+}
+export function isRating(value) {
+    return RATINGS.some((rating) => rating === value);
 }
 //# sourceMappingURL=guards.js.map
