@@ -1,4 +1,4 @@
-import { ServiceError } from './errors.js';
+import { ParseError } from './errors.js';
 import { isCategory, isMonth, isRating } from './guards.js';
 export function isRecord(value) {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -56,7 +56,7 @@ function parseJson(json) {
         return JSON.parse(json);
     }
     catch (error) {
-        throw new ServiceError('Відповідь сервісу не є коректним JSON', { cause: error });
+        throw new ParseError({ cause: error });
     }
 }
 export function parseList(json, isItem) {

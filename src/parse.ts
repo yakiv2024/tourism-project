@@ -1,24 +1,24 @@
 import type { ClimateRow, Destination, Month } from './types/destination.js';
 import type { Review } from './types/review.js';
-import { ServiceError } from './errors.js';
+import { ParseError } from './errors.js';
 import { isCategory, isMonth, isRating } from './guards.js';
-
+ 
 export function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-
+ 
 function isString(value: unknown): value is string {
     return typeof value === 'string';
 }
-
+ 
 function isNumber(value: unknown): value is number {
     return typeof value === 'number' && Number.isFinite(value);
 }
-
+ 
 function isMonthValue(value: unknown): value is Month {
     return isNumber(value) && isMonth(value);
 }
-
+ 
 function isArrayOf<T>(
     value: unknown,
     isItem: (item: unknown) => item is T,
@@ -29,14 +29,14 @@ function isArrayOf<T>(
     const values: readonly unknown[] = value;
     return values.every(isItem);
 }
-
+ 
 export function isClimateRow(value: unknown): value is ClimateRow {
     return isRecord(value)
         && isString(value.month)
         && isNumber(value.temperature)
         && isNumber(value.precipitation);
 }
-
+ 
 export function isDestination(value: unknown): value is Destination {
     return isRecord(value)
         && isString(value.id)
@@ -54,7 +54,7 @@ export function isDestination(value: unknown): value is Destination {
         && isString(value.description)
         && isArrayOf(value.climate, isClimateRow);
 }
-
+ 
 export function isReview(value: unknown): value is Review {
     return isRecord(value)
         && isString(value.id)
@@ -64,15 +64,15 @@ export function isReview(value: unknown): value is Review {
         && isString(value.text)
         && isString(value.date);
 }
-
+ 
 function parseJson(json: string): unknown {
     try {
         return JSON.parse(json);
     } catch (error) {
-        throw new ServiceError('Відповідь сервісу не є коректним JSON', { cause: error });
+        throw new ParseError({ cause: error });
     }
 }
-
+ 
 export function parseList<T>(
     json: string,
     isItem: (value: unknown) => value is T,
@@ -84,7 +84,7 @@ export function parseList<T>(
     const values: readonly unknown[] = data;
     return values.filter(isItem);
 }
-
+ 
 export function parseOne<T>(
     json: string,
     isItem: (value: unknown) => value is T,
@@ -92,3 +92,4 @@ export function parseOne<T>(
     const data = parseJson(json);
     return isItem(data) ? data : null;
 }
+ 
