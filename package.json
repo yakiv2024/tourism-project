@@ -8,7 +8,6 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
-    "checks": "tsc && node js/checks.js",
     "api": "json-server api/db.json --port 3000"
   },
   "devDependencies": {
@@ -16,4 +15,3 @@
     "typescript": "^7.0.2"
   }
 }
- 
