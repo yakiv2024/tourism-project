@@ -112,6 +112,16 @@
                 <p class="catalog__noscript">Каталог формується засобами JavaScript. Увімкніть JavaScript у браузері, щоб переглянути напрямки.</p>
             </noscript>
  
+            <div id="catalog-empty" class="catalog__empty" hidden>
+                <p id="catalog-empty-text" class="catalog__empty-text"></p>
+                <button type="button" id="catalog-reset" class="button button--secondary">Скинути фільтри</button>
+            </div>
+ 
+            <div id="catalog-error" class="catalog__empty catalog__empty--error" role="alert" hidden>
+                <p id="catalog-error-text" class="catalog__empty-text"></p>
+                <button type="button" id="catalog-retry" class="button button--primary" hidden>Повторити</button>
+            </div>
+ 
             <ul class="catalog__list"></ul>
  
             <template id="card-template">

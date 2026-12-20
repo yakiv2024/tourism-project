@@ -104,20 +104,30 @@ export function createNotFound(): HTMLElement {
     return section;
 }
  
-export function createFailure(message: string): HTMLElement {
+export function createFailure(message: string, onRetry?: () => void): HTMLElement {
     const section = document.createElement('section');
     section.className = 'not-found not-found--failure';
+    section.setAttribute('role', 'alert');
     const title = document.createElement('h1');
     title.textContent = 'Не вдалося завантажити напрямок';
     const text = document.createElement('p');
     text.textContent = message;
-    const back = document.createElement('p');
+    const actions = document.createElement('p');
+    actions.className = 'not-found__actions';
+    if (onRetry !== undefined) {
+        const retryButton = document.createElement('button');
+        retryButton.type = 'button';
+        retryButton.className = 'button button--primary';
+        retryButton.textContent = 'Повторити';
+        retryButton.addEventListener('click', onRetry);
+        actions.append(retryButton);
+    }
     const link = document.createElement('a');
     link.href = 'index.html';
     link.className = 'button button--secondary';
     link.textContent = 'Повернутися до каталогу';
-    back.append(link);
-    section.append(title, text, back);
+    actions.append(link);
+    section.append(title, text, actions);
     return section;
 }
  

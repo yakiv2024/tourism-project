@@ -5,7 +5,7 @@ import { destinations } from './data.js';
 import { reviews } from './reviews-data.js';
 import { filterByCategory, filterByQuery, findById } from './collection.js';
 import { delay } from './delay.js';
-import { NotFoundError, ServiceError } from './errors.js';
+import { HttpError, NotFoundError, ParseError } from './errors.js';
 import { isDestination, isReview, parseList, parseOne } from './parse.js';
 import { parseOptionalNumber } from './form-values.js';
  
@@ -58,7 +58,7 @@ async function respond(
 ): Promise<string> {
     await delay(pickDelay(options), signal);
     if (options.random() < options.failureRate) {
-        throw new ServiceError('Сервіс тимчасово недоступний');
+        throw new HttpError(503, 'mock');
     }
     return JSON.stringify(body);
 }
@@ -79,7 +79,7 @@ export function createMockService(
             }
             const item = parseOne(json, isDestination);
             if (item === null) {
-                throw new ServiceError('Відповідь сервісу має неправильний формат');
+                throw new ParseError();
             }
             return item;
         },

@@ -9,10 +9,12 @@ import {
     writeStateToForm,
 } from './filters.js';
 import { debounce } from './debounce.js';
-import { createMockService, readMockOptions } from './mock-service.js';
+import { readMockOptions } from './mock-service.js';
+import { createService } from './create-service.js';
+import { readDataSource } from './config.js';
 import { createLatestRequest } from './latest-request.js';
 import { loadCatalog } from './catalog-loader.js';
-import type { CatalogView } from './catalog-loader.js';
+import type { CatalogView } from './catalog-view.js';
  
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
@@ -20,11 +22,31 @@ const template = requireElement('#card-template', HTMLTemplateElement);
 const counter = requireElement('#favorites-counter', HTMLParagraphElement);
 const status = requireElement('#results-status', HTMLParagraphElement);
 const statsList = requireElement('.stats__list', HTMLDListElement);
+const empty = requireElement('#catalog-empty', HTMLElement);
+const emptyText = requireElement('#catalog-empty-text', HTMLParagraphElement);
+const error = requireElement('#catalog-error', HTMLElement);
+const errorText = requireElement('#catalog-error-text', HTMLParagraphElement);
+const resetButton = requireElement('#catalog-reset', HTMLButtonElement);
+const retryButton = requireElement('#catalog-retry', HTMLButtonElement);
  
-const service = createMockService(readMockOptions(window.location.search));
+const service = createService(
+    readDataSource(new URL(window.location.href)),
+    readMockOptions(window.location.search),
+);
 const nextSignal = createLatestRequest();
 const favorites = new Set<string>();
-const view: CatalogView = { list, template, status, statsList, favorites };
+const view: CatalogView = {
+    list,
+    template,
+    status,
+    statsList,
+    favorites,
+    empty,
+    emptyText,
+    error,
+    errorText,
+    retryButton,
+};
  
 let state = readStateFromUrl(window.location.search);
 writeStateToForm(form, state);
@@ -66,6 +88,12 @@ form.addEventListener('submit', (event) => {
  
 form.addEventListener('reset', () => {
     setState({ ...DEFAULT_STATE });
+});
+ 
+resetButton.addEventListener('click', () => form.reset());
+ 
+retryButton.addEventListener('click', () => {
+    void render();
 });
  
 list.addEventListener('click', createCatalogClickHandler(list, {

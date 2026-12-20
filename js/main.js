@@ -2,7 +2,9 @@ import { requireElement } from './dom.js';
 import { createCatalogClickHandler, updateFavoritesCounter } from './actions.js';
 import { DEFAULT_STATE, buildStateUrl, readFilterState, readStateFromUrl, writeStateToForm, } from './filters.js';
 import { debounce } from './debounce.js';
-import { createMockService, readMockOptions } from './mock-service.js';
+import { readMockOptions } from './mock-service.js';
+import { createService } from './create-service.js';
+import { readDataSource } from './config.js';
 import { createLatestRequest } from './latest-request.js';
 import { loadCatalog } from './catalog-loader.js';
 const form = requireElement('.filters', HTMLFormElement);
@@ -11,10 +13,27 @@ const template = requireElement('#card-template', HTMLTemplateElement);
 const counter = requireElement('#favorites-counter', HTMLParagraphElement);
 const status = requireElement('#results-status', HTMLParagraphElement);
 const statsList = requireElement('.stats__list', HTMLDListElement);
-const service = createMockService(readMockOptions(window.location.search));
+const empty = requireElement('#catalog-empty', HTMLElement);
+const emptyText = requireElement('#catalog-empty-text', HTMLParagraphElement);
+const error = requireElement('#catalog-error', HTMLElement);
+const errorText = requireElement('#catalog-error-text', HTMLParagraphElement);
+const resetButton = requireElement('#catalog-reset', HTMLButtonElement);
+const retryButton = requireElement('#catalog-retry', HTMLButtonElement);
+const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
 const nextSignal = createLatestRequest();
 const favorites = new Set();
-const view = { list, template, status, statsList, favorites };
+const view = {
+    list,
+    template,
+    status,
+    statsList,
+    favorites,
+    empty,
+    emptyText,
+    error,
+    errorText,
+    retryButton,
+};
 let state = readStateFromUrl(window.location.search);
 writeStateToForm(form, state);
 function render() {
@@ -47,6 +66,10 @@ form.addEventListener('submit', (event) => {
 });
 form.addEventListener('reset', () => {
     setState({ ...DEFAULT_STATE });
+});
+resetButton.addEventListener('click', () => form.reset());
+retryButton.addEventListener('click', () => {
+    void render();
 });
 list.addEventListener('click', createCatalogClickHandler(list, {
     counter,

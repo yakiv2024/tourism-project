@@ -1282,8 +1282,8 @@
         font-weight: 600;
     }
  
-    /* Якщо нічого не знайдено, декоративна смуга не потрібна */
-    .catalog__list:has(.catalog__empty)::before {
+    /* Якщо список порожній, декоративна смуга не потрібна */
+    .catalog__list:empty::before {
         display: none;
     }
  
@@ -1745,18 +1745,75 @@
 }
  
  
-/* ЛР13. Стан завантаження й помилки каталогу */
+/* ЛР14. Стани каталогу: скелетони, порожній результат і помилка */
 @layer components {
  
-    .catalog__list[aria-busy="true"] {
-        min-block-size: 8rem;
-        opacity: 0.55;
-        transition: opacity 0.2s;
+    .catalog__empty[hidden] {
+        display: none;
+    }
+ 
+    .catalog__empty {
+        margin-block: var(--space-l);
     }
  
     .catalog__empty--error {
         border-color: var(--color-error);
         color: var(--color-error);
+    }
+ 
+    .catalog__item--skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-s);
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+    }
+ 
+    .skeleton {
+        border-radius: var(--radius-s);
+        background: var(--color-row);
+    }
+ 
+    .skeleton--media {
+        aspect-ratio: 16 / 9;
+    }
+ 
+    .skeleton--title {
+        block-size: 1.5rem;
+        inline-size: 70%;
+    }
+ 
+    .skeleton--line {
+        block-size: 1rem;
+    }
+ 
+    .skeleton--line-short {
+        block-size: 1rem;
+        inline-size: 40%;
+    }
+ 
+    @media (prefers-reduced-motion: no-preference) {
+        .skeleton {
+            animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+        }
+    }
+ 
+    @keyframes skeleton-pulse {
+        from {
+            opacity: 1;
+        }
+ 
+        to {
+            opacity: 0.45;
+        }
+    }
+ 
+    .not-found__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-s);
     }
 }
  

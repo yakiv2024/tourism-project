@@ -15,7 +15,7 @@ export function toListState<T>(items: readonly T[]): LoadState<readonly T[]> {
     return items.length === 0 ? { status: 'empty' } : { status: 'success', data: items };
 }
  
-export function toErrorState<T>(error: unknown): LoadState<T> {
+export function toErrorState(error: unknown): { status: 'error'; message: string; canRetry: boolean } {
     return { status: 'error', ...describeError(error) };
 }
  
