@@ -507,8 +507,8 @@
       ],
       "inStock": true,
       "itemCode": "MA-013",
-      "image": "images/placeholder.svg",
-      "imageSmall": "images/placeholder.svg",
+      "image": "images/marrakech-800w.jpg",
+      "imageSmall": "images/marrakech-320w.jpg",
       "imageAlt": "Ринок серед червоних стін старого міста Марракеш",
       "description": "Місто з яскравими ринками, червоними стінами медини й тінистими садами посеред пустельного краю.",
       "climate": [
@@ -548,8 +548,8 @@
       ],
       "inStock": true,
       "itemCode": "ZA-014",
-      "image": "images/placeholder.svg",
-      "imageSmall": "images/placeholder.svg",
+      "image": "images/cape-town-800w.jpg",
+      "imageSmall": "images/cape-town-320w.jpg",
       "imageAlt": "Столова гора над затокою й містом Кейптаун",
       "description": "Місто між океаном і Столовою горою з пляжами, виноградниками та оглядовими майданчиками.",
       "climate": [
