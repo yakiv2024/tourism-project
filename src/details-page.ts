@@ -7,6 +7,7 @@ import { createService } from './create-service.js';
 import { toErrorState } from './load-state.js';
 import { retry } from './retry.js';
 import { readItemId } from './form-values.js';
+import { showNoticeFromUrl } from './notice.js';
 import { renderDetailsState, setDetailsLoadingStatus } from './details-view.js';
 import type { DetailsView } from './details-view.js';
  
@@ -24,7 +25,8 @@ const view: DetailsView = {
     review: requireElement('#review', HTMLElement),
     status: requireElement('#details-status', HTMLParagraphElement),
     onRetry: () => {
-        void showPage();
+        showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
+void showPage();
     },
 };
  
@@ -56,5 +58,6 @@ async function showPage(): Promise<void> {
     }
 }
  
+showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
 void showPage();
  

@@ -7,7 +7,8 @@
     <meta name="description" content="Адміністрування каталогу туристичних напрямків.">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="stylesheet" href="css/main.css">
-    <script type="module" src="js/admin-page.js"></script>
+    <script type="module" src="js/admin-table.js"></script>
+    <script type="module" src="js/create-page.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -51,8 +52,8 @@
         <h1>Адміністрування туристичних напрямків</h1>
  
         <p class="admin__intro">
-            Ця сторінка є навчальною імітацією адміністративного інтерфейсу.
-            Збереження даних та обмеження доступу потребують серверної частини.
+            Зміни зберігаються на сервері API: новий напрямок з’являється в каталозі,
+            а відредагований чи видалений оновлюється там одразу.
         </p>
  
         <section class="admin__section" aria-labelledby="catalog-title">
@@ -70,82 +71,11 @@
                             <th scope="col">Дії</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <th scope="row">Кіото, Японія</th>
-                            <td>Азія</td>
-                            <td class="data-table__number">120</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=kyoto" class="button button--secondary">Редагувати<span class="visually-hidden"> Кіото, Японія</span></a>
-                                    <a href="details.html?id=kyoto" class="button button--secondary">Переглянути<span class="visually-hidden"> Кіото, Японія</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Рим, Італія</th>
-                            <td>Європа</td>
-                            <td class="data-table__number">150</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=rome" class="button button--secondary">Редагувати<span class="visually-hidden"> Рим, Італія</span></a>
-                                    <a href="details.html?id=rome" class="button button--secondary">Переглянути<span class="visually-hidden"> Рим, Італія</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Париж, Франція</th>
-                            <td>Європа</td>
-                            <td class="data-table__number">180</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=paris" class="button button--secondary">Редагувати<span class="visually-hidden"> Париж, Франція</span></a>
-                                    <a href="details.html?id=paris" class="button button--secondary">Переглянути<span class="visually-hidden"> Париж, Франція</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Балі, Індонезія</th>
-                            <td>Азія</td>
-                            <td class="data-table__number">60</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=bali" class="button button--secondary">Редагувати<span class="visually-hidden"> Балі, Індонезія</span></a>
-                                    <a href="details.html?id=bali" class="button button--secondary">Переглянути<span class="visually-hidden"> Балі, Індонезія</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Рейк'явік, Ісландія</th>
-                            <td>Європа</td>
-                            <td class="data-table__number">200</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=reykjavik" class="button button--secondary">Редагувати<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
-                                    <a href="details.html?id=reykjavik" class="button button--secondary">Переглянути<span class="visually-hidden"> Рейк'явік, Ісландія</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row">Нью-Йорк, США</th>
-                            <td>Північна Америка</td>
-                            <td class="data-table__number">250</td>
-                            <td><span class="status status--available">Доступний</span></td>
-                            <td>
-                                <p class="data-table__actions">
-                                    <a href="admin-edit.html?id=new-york" class="button button--secondary">Редагувати<span class="visually-hidden"> Нью-Йорк, США</span></a>
-                                    <a href="details.html?id=new-york" class="button button--secondary">Переглянути<span class="visually-hidden"> Нью-Йорк, США</span></a>
-                                </p>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tbody id="admin-rows"></tbody>
                 </table>
             </div>
+            <p id="admin-status" class="catalog__status" role="status" aria-live="polite">Завантаження…</p>
+            <p><button type="button" id="admin-retry" class="button button--primary" hidden>Повторити</button></p>
         </section>
  
         <section class="admin__section" aria-labelledby="add-title">
@@ -276,51 +206,6 @@
  
             <p id="form-status" class="form__status" aria-live="polite"></p>
  
-            <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
-                <h3 id="preview-title">Попередній перегляд</h3>
-                <ul id="preview-list" class="catalog__list preview__list"></ul>
-                <h4>Об'єкт моделі у форматі JSON</h4>
-                <pre id="preview-json" class="preview__json"></pre>
-            </section>
- 
-            <template id="card-template">
-                <li class="catalog__item">
-                    <article class="card">
-                        <h2 class="card__title">
-                            <a href="details.html" class="card__title-link"></a>
-                        </h2>
- 
-                        <p class="card__media">
-                            <img
-                                class="card__image"
-                                src="images/placeholder.svg"
-                                width="320"
-                                height="210"
-                                alt=""
-                                loading="lazy"
-                            >
-                        </p>
- 
-                        <p class="card__description" hidden></p>
- 
-                        <div class="card__footer">
-                            <p class="card__tags">
-                                <span class="card__region"></span>
-                                <span class="card__badge">Найкращий сезон: <span class="card__season"></span></span>
-                                <span class="card__status"></span>
-                            </p>
-                            <div class="card__meta">
-                                <p class="card__budget">Денний бюджет: <data class="card__price" value="0"></data></p>
-                                <p class="card__actions">
-                                    <button type="button" class="card__action card__action--favorite" data-action="favorite" aria-pressed="false">У вибране</button>
-                                    <button type="button" class="card__action" data-action="toggle-description" aria-expanded="false">Показати опис</button>
-                                </p>
-                                <p class="card__date">Додано <time datetime="2026-01-01"></time></p>
-                            </div>
-                        </div>
-                    </article>
-                </li>
-            </template>
         </section>
     </main>
  

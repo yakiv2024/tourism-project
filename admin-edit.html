@@ -8,7 +8,7 @@
     <meta name="description" content="Редагування даних туристичного напрямку каталогу.">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="stylesheet" href="css/main.css">
-    <script type="module" src="js/admin-edit-page.js"></script>
+    <script type="module" src="js/edit-page.js"></script>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
@@ -68,7 +68,11 @@
         </p>
  
         <div id="item-form-summary" class="error-summary" tabindex="-1" hidden></div>
-        <form id="edit-form" class="form" action="admin-edit.html" method="get" autocomplete="on">
+        <div id="edit-error" class="catalog__empty catalog__empty--error" role="alert" hidden>
+            <p id="edit-error-text" class="catalog__empty-text"></p>
+            <button type="button" id="edit-retry" class="button button--primary">Повторити</button>
+        </div>
+        <form id="edit-form" class="form" action="admin-edit.html" method="get" autocomplete="on" hidden>
             <input type="hidden" name="id" value="">
  
             <fieldset class="form__fieldset">
@@ -188,15 +192,23 @@
             <p class="form__actions">
                 <button type="submit" class="button button--primary">Зберегти зміни</button>
                 <button type="reset" class="button button--secondary">Скасувати зміни</button>
+                <button type="button" id="delete-button" class="button button--danger">Видалити напрямок</button>
             </p>
         </form>
  
+        <dialog id="delete-dialog" class="dialog" aria-labelledby="delete-title">
+            <form method="dialog" class="dialog__form">
+                <h2 id="delete-title" class="dialog__title">Видалити напрямок?</h2>
+                <p id="delete-text" class="dialog__text"></p>
+                <p class="form__actions">
+                    <button type="submit" value="cancel" class="button button--secondary" autofocus>Скасувати</button>
+                    <button type="submit" value="confirm" class="button button--danger">Видалити</button>
+                </p>
+            </form>
+        </dialog>
+ 
         <p id="form-status" class="form__status" aria-live="polite"></p>
  
-        <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
-            <h2 id="preview-title">Оновлений об'єкт моделі у форматі JSON</h2>
-            <pre id="preview-json" class="preview__json"></pre>
-        </section>
  
         <p class="admin-edit__back">
             <a href="admin.html">

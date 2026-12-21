@@ -7,6 +7,7 @@ import { createService } from './create-service.js';
 import { toErrorState } from './load-state.js';
 import { retry } from './retry.js';
 import { readItemId } from './form-values.js';
+import { showNoticeFromUrl } from './notice.js';
 import { renderDetailsState, setDetailsLoadingStatus } from './details-view.js';
 const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
 const view = {
@@ -18,6 +19,7 @@ const view = {
     review: requireElement('#review', HTMLElement),
     status: requireElement('#details-status', HTMLParagraphElement),
     onRetry: () => {
+        showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
         void showPage();
     },
 };
@@ -47,5 +49,6 @@ async function showPage() {
         }
     }
 }
+showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
 void showPage();
 //# sourceMappingURL=details-page.js.map

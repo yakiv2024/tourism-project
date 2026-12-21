@@ -28,3 +28,11 @@ export function clearNoticeParam(): void {
     window.history.replaceState(null, '', url);
 }
  
+export function showNoticeFromUrl(element: HTMLElement): void {
+    const notice = readNotice(new URLSearchParams(window.location.search));
+    if (notice !== null) {
+        showNotice(element, notice);
+        clearNoticeParam();
+    }
+}
+ 

@@ -20,4 +20,11 @@ export function clearNoticeParam() {
     url.searchParams.delete(NOTICE_PARAM);
     window.history.replaceState(null, '', url);
 }
+export function showNoticeFromUrl(element) {
+    const notice = readNotice(new URLSearchParams(window.location.search));
+    if (notice !== null) {
+        showNotice(element, notice);
+        clearNoticeParam();
+    }
+}
 //# sourceMappingURL=notice.js.map

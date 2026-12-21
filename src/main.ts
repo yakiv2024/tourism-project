@@ -11,6 +11,7 @@ import { readDataSource } from './config.js';
 import { createLatestRequest } from './latest-request.js';
 import { loadCatalog } from './catalog-loader.js';
 import type { CatalogView } from './catalog-view.js';
+import { showNoticeFromUrl } from './notice.js';
  
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
@@ -24,6 +25,7 @@ const error = requireElement('#catalog-error', HTMLElement);
 const errorText = requireElement('#catalog-error-text', HTMLParagraphElement);
 const resetButton = requireElement('#catalog-reset', HTMLButtonElement);
 const retryButton = requireElement('#catalog-retry', HTMLButtonElement);
+const notice = requireElement('#notice', HTMLParagraphElement);
 const pagination = requireElement('#pagination', HTMLElement);
 const heading = requireElement('#catalog-title', HTMLHeadingElement);
  
@@ -47,6 +49,8 @@ const view: CatalogView = {
     pagination,
     path: window.location.pathname,
 };
+ 
+showNoticeFromUrl(notice);
  
 let query = readCatalogQuery(new URLSearchParams(window.location.search));
 fillFilterForm(form, query);
