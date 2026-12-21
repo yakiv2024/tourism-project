@@ -1,8 +1,9 @@
-import type { FilterState } from './types/filter-state.js';
+import type { CatalogQuery, Page } from './types/catalog-query.js';
 import type { Destination } from './types/destination.js';
 import type { LoadState } from './load-state.js';
-import { applyCategoryAndSort, calculateStats, countByCategory } from './collection.js';
+import { calculateStats, countByCategory } from './collection.js';
 import { describeNoResults, renderCatalog } from './catalog.js';
+import { renderPagination } from './pagination-view.js';
 import { renderStats } from './stats.js';
 import { formatCategory, formatResultsCount } from './format.js';
  
@@ -19,6 +20,8 @@ export interface CatalogView {
     error: HTMLElement;
     errorText: HTMLElement;
     retryButton: HTMLButtonElement;
+    pagination: HTMLElement;
+    path: string;
 }
  
 export function createSkeleton(): HTMLLIElement {
@@ -39,17 +42,25 @@ export function setLoadingStatus(view: CatalogView, attempt: number, attempts: n
         : 'Завантаження…';
 }
  
+export function describePage(page: Page<Destination>): string {
+    const found = formatResultsCount(page.total);
+    return page.pages > 1 ? `${found}, сторінка ${page.page} з ${page.pages}` : found;
+}
+ 
 function clearStats(view: CatalogView): void {
     renderStats(view.statsList, calculateStats([]), countByCategory([]));
 }
  
 export function renderCatalogState(
     view: CatalogView,
-    state: LoadState<readonly Destination[]>,
-    filter: FilterState,
+    state: LoadState<Page<Destination>>,
+    filter: CatalogQuery,
 ): void {
     view.empty.hidden = true;
     view.error.hidden = true;
+    if (state.status !== 'success' && state.status !== 'loading') {
+        renderPagination(view.pagination, filter, 1, view.path);
+    }
     switch (state.status) {
         case 'loading': {
             const skeletons = Array.from({ length: SKELETON_COUNT }, createSkeleton);
@@ -59,17 +70,14 @@ export function renderCatalogState(
             break;
         }
         case 'success': {
-            const visible = applyCategoryAndSort(state.data, filter);
-            if (visible.length === 0) {
-                renderCatalogState(view, { status: 'empty' }, filter);
-                break;
-            }
+            const visible = state.data.data;
             renderCatalog(view.list, visible, view.template, {
                 query: filter.query,
                 favorites: view.favorites,
             });
             renderStats(view.statsList, calculateStats(visible), countByCategory(visible));
-            view.status.textContent = formatResultsCount(visible.length);
+            renderPagination(view.pagination, { ...filter, page: state.data.page }, state.data.pages, view.path);
+            view.status.textContent = describePage(state.data);
             view.list.removeAttribute('aria-busy');
             break;
         }

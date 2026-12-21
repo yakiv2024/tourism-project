@@ -1869,5 +1869,45 @@
         border-color: var(--color-error);
     }
 }
+ @layer components {
+    .pagination {
+        margin-block: var(--space-l) 0;
+    }
+ 
+    .pagination__list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-s);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+ 
+    .pagination__link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        padding-inline: var(--space-s);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-weight: 600;
+        text-decoration: none;
+    }
+ 
+    a.pagination__link:hover {
+        border-color: var(--color-accent);
+    }
+ 
+    .pagination__link--current {
+        border-color: var(--color-accent);
+        background: var(--color-accent);
+        color: var(--color-bg);
+    }
+}
  
  

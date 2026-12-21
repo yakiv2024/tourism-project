@@ -4,22 +4,24 @@ import { isAbortError } from './errors.js';
 import { withTimeout } from './latest-request.js';
 import { toErrorState } from './load-state.js';
 import { retry } from './retry.js';
-export async function loadCatalog(service, view, filter, signal) {
-    renderCatalogState(view, { status: 'loading' }, filter);
+export async function loadCatalog(service, view, query, signal) {
+    renderCatalogState(view, { status: 'loading' }, query);
     try {
-        const found = await retry((attempt) => {
+        const page = await retry((attempt) => {
             setLoadingStatus(view, attempt, RETRY_ATTEMPTS);
-            return service.searchDestinations(filter.query, withTimeout(signal, REQUEST_TIMEOUT_MS));
+            return service.getPage(query, withTimeout(signal, REQUEST_TIMEOUT_MS));
         }, { attempts: RETRY_ATTEMPTS, baseDelayMs: RETRY_BASE_DELAY_MS, signal });
         signal.throwIfAborted();
-        renderCatalogState(view, { status: 'success', data: found }, filter);
+        renderCatalogState(view, page.total === 0 ? { status: 'empty' } : { status: 'success', data: page }, { ...query, page: page.page });
+        return page;
     }
     catch (error) {
         if (isAbortError(error) && signal.aborted) {
-            return;
+            return null;
         }
-        renderCatalogState(view, toErrorState(error), filter);
+        renderCatalogState(view, toErrorState(error), query);
         console.error(error);
+        return null;
     }
 }
 //# sourceMappingURL=catalog-loader.js.map

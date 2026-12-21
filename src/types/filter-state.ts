@@ -11,12 +11,6 @@ export interface FilterState {
   sort: SortKey;
 }
  
-export const DEFAULT_STATE: FilterState = {
-  query: '',
-  category: 'all',
-  sort: 'title-asc',
-};
- 
 // Функція порівняння двох елементів одного типу.
 export type Comparator<T> = (a: T, b: T) => number;
  

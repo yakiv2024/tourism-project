@@ -1,5 +1,6 @@
-import { applyCategoryAndSort, calculateStats, countByCategory } from './collection.js';
+import { calculateStats, countByCategory } from './collection.js';
 import { describeNoResults, renderCatalog } from './catalog.js';
+import { renderPagination } from './pagination-view.js';
 import { renderStats } from './stats.js';
 import { formatCategory, formatResultsCount } from './format.js';
 export const SKELETON_COUNT = 6;
@@ -19,12 +20,19 @@ export function setLoadingStatus(view, attempt, attempts) {
         ? `Повторна спроба ${attempt} з ${attempts}…`
         : 'Завантаження…';
 }
+export function describePage(page) {
+    const found = formatResultsCount(page.total);
+    return page.pages > 1 ? `${found}, сторінка ${page.page} з ${page.pages}` : found;
+}
 function clearStats(view) {
     renderStats(view.statsList, calculateStats([]), countByCategory([]));
 }
 export function renderCatalogState(view, state, filter) {
     view.empty.hidden = true;
     view.error.hidden = true;
+    if (state.status !== 'success' && state.status !== 'loading') {
+        renderPagination(view.pagination, filter, 1, view.path);
+    }
     switch (state.status) {
         case 'loading': {
             const skeletons = Array.from({ length: SKELETON_COUNT }, createSkeleton);
@@ -34,17 +42,14 @@ export function renderCatalogState(view, state, filter) {
             break;
         }
         case 'success': {
-            const visible = applyCategoryAndSort(state.data, filter);
-            if (visible.length === 0) {
-                renderCatalogState(view, { status: 'empty' }, filter);
-                break;
-            }
+            const visible = state.data.data;
             renderCatalog(view.list, visible, view.template, {
                 query: filter.query,
                 favorites: view.favorites,
             });
             renderStats(view.statsList, calculateStats(visible), countByCategory(visible));
-            view.status.textContent = formatResultsCount(visible.length);
+            renderPagination(view.pagination, { ...filter, page: state.data.page }, state.data.pages, view.path);
+            view.status.textContent = describePage(state.data);
             view.list.removeAttribute('aria-busy');
             break;
         }

@@ -1,13 +1,9 @@
-import type { FilterState } from './types/filter-state.js';
+import type { CatalogQuery } from './types/catalog-query.js';
+import { DEFAULT_QUERY } from './types/catalog-query.js';
 import { requireElement } from './dom.js';
 import { createCatalogClickHandler, updateFavoritesCounter } from './actions.js';
-import {
-    DEFAULT_STATE,
-    buildStateUrl,
-    readFilterState,
-    readStateFromUrl,
-    writeStateToForm,
-} from './filters.js';
+import { buildCatalogHref, readCatalogQuery } from './catalog-query.js';
+import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { debounce } from './debounce.js';
 import { readMockOptions } from './mock-service.js';
 import { createService } from './create-service.js';
@@ -28,6 +24,8 @@ const error = requireElement('#catalog-error', HTMLElement);
 const errorText = requireElement('#catalog-error-text', HTMLParagraphElement);
 const resetButton = requireElement('#catalog-reset', HTMLButtonElement);
 const retryButton = requireElement('#catalog-retry', HTMLButtonElement);
+const pagination = requireElement('#pagination', HTMLElement);
+const heading = requireElement('#catalog-title', HTMLHeadingElement);
  
 const service = createService(
     readDataSource(new URL(window.location.href)),
@@ -46,26 +44,35 @@ const view: CatalogView = {
     error,
     errorText,
     retryButton,
+    pagination,
+    path: window.location.pathname,
 };
  
-let state = readStateFromUrl(window.location.search);
-writeStateToForm(form, state);
+let query = readCatalogQuery(new URLSearchParams(window.location.search));
+fillFilterForm(form, query);
  
-function render(): Promise<void> {
-    window.history.replaceState(null, '', buildStateUrl(state, window.location.href));
-    return loadCatalog(service, view, state, nextSignal());
+async function show(): Promise<void> {
+    const page = await loadCatalog(service, view, query, nextSignal());
+    if (page !== null && page.page !== query.page) {
+        query = { ...query, page: page.page };
+        window.history.replaceState(null, '', buildCatalogHref(view.path, query));
+    }
 }
  
-function setState(next: FilterState): void {
-    state = next;
-    void render();
+function navigate(next: CatalogQuery, mode: 'push' | 'replace'): Promise<void> {
+    query = next;
+    const href = buildCatalogHref(view.path, next);
+    if (mode === 'push') {
+        window.history.pushState(null, '', href);
+    } else {
+        window.history.replaceState(null, '', href);
+    }
+    return show();
 }
  
-function updateFromForm(): void {
-    setState(readFilterState(new FormData(form)));
-}
- 
-const updateFromSearch = debounce(updateFromForm, 250);
+const updateFromSearch = debounce(() => {
+    void navigate(readQueryFromForm(new FormData(form)), 'replace');
+}, 250);
  
 form.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
@@ -77,23 +84,43 @@ form.addEventListener('change', (event) => {
     const target = event.target;
     const isFilterControl = target instanceof HTMLInputElement || target instanceof HTMLSelectElement;
     if (isFilterControl && target.name !== 'query') {
-        updateFromForm();
+        void navigate(readQueryFromForm(new FormData(form)), 'push');
     }
 });
  
 form.addEventListener('submit', (event) => {
     event.preventDefault();
-    updateFromForm();
+    void navigate(readQueryFromForm(new FormData(form)), 'push');
 });
  
 form.addEventListener('reset', () => {
-    setState({ ...DEFAULT_STATE });
+    void navigate({ ...DEFAULT_QUERY }, 'push');
 });
  
 resetButton.addEventListener('click', () => form.reset());
  
+pagination.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0
+        || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+    }
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (link === null) {
+        return;
+    }
+    event.preventDefault();
+    const next = readCatalogQuery(new URL(link.href).searchParams);
+    void navigate(next, 'push').then(() => heading.focus());
+});
+ 
+window.addEventListener('popstate', () => {
+    query = readCatalogQuery(new URLSearchParams(window.location.search));
+    fillFilterForm(form, query);
+    void show();
+});
+ 
 retryButton.addEventListener('click', () => {
-    void render();
+    void show();
 });
  
 list.addEventListener('click', createCatalogClickHandler(list, {
@@ -103,5 +130,5 @@ list.addEventListener('click', createCatalogClickHandler(list, {
 }));
  
 updateFavoritesCounter(counter, favorites);
-void render();
+void show();
  
