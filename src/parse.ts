@@ -1,5 +1,6 @@
 import type { ClimateRow, Destination, Month } from './types/destination.js';
 import type { Review } from './types/review.js';
+import type { Page } from './types/catalog-query.js';
 import { ParseError } from './errors.js';
 import { isCategory, isMonth, isRating } from './guards.js';
  
@@ -91,5 +92,33 @@ export function parseOne<T>(
 ): T | null {
     const data = parseJson(json);
     return isItem(data) ? data : null;
+}
+ 
+function isCount(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+ 
+export function parsePageResponse<T>(
+    json: string,
+    isItem: (value: unknown) => value is T,
+): Page<T> | null {
+    const body = parseJson(json);
+    if (!isRecord(body)) {
+        return null;
+    }
+    const { data, pages, items, prev } = body;
+    if (!Array.isArray(data) || !isCount(pages) || !isCount(items)) {
+        return null;
+    }
+    if (prev !== null && !isCount(prev)) {
+        return null;
+    }
+    const values: readonly unknown[] = data;
+    return {
+        data: values.filter(isItem),
+        page: prev === null ? 1 : prev + 1,
+        pages: Math.max(1, pages),
+        total: items,
+    };
 }
  

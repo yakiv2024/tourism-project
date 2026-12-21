@@ -1,0 +1,23 @@
+export const NOTICES = {
+    created: 'Напрямок додано',
+    updated: 'Зміни збережено',
+    deleted: 'Напрямок видалено',
+};
+export const NOTICE_PARAM = 'notice';
+function isNotice(value) {
+    return Object.keys(NOTICES).includes(value);
+}
+export function readNotice(params) {
+    const value = params.get(NOTICE_PARAM);
+    return value !== null && isNotice(value) ? value : null;
+}
+export function showNotice(element, notice) {
+    element.textContent = NOTICES[notice];
+    element.hidden = false;
+}
+export function clearNoticeParam() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete(NOTICE_PARAM);
+    window.history.replaceState(null, '', url);
+}
+//# sourceMappingURL=notice.js.map

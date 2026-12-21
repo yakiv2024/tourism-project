@@ -23,4 +23,22 @@ export function describeError(error) {
     }
     return { message: 'Не вдалося завантажити дані.', canRetry: true };
 }
+export function describeSaveError(error) {
+    if (error instanceof NotFoundError) {
+        return 'Напрямок уже не існує. Можливо, його видалили в іншій вкладці.';
+    }
+    if (error instanceof NetworkError) {
+        return 'Немає з’єднання із сервером. Зміни не збережено.';
+    }
+    if (isTimeoutError(error)) {
+        return 'Сервер не відповідає. Невідомо, чи збережено зміни, перевірте каталог.';
+    }
+    if (error instanceof HttpError && error.status >= 500) {
+        return 'Сервер тимчасово недоступний. Зміни не збережено.';
+    }
+    if (error instanceof ParseError) {
+        return 'Сервер повернув некоректну відповідь. Перевірте каталог.';
+    }
+    return 'Не вдалося зберегти зміни.';
+}
 //# sourceMappingURL=load-state.js.map

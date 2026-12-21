@@ -71,4 +71,27 @@ export function parseOne(json, isItem) {
     const data = parseJson(json);
     return isItem(data) ? data : null;
 }
+function isCount(value) {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+export function parsePageResponse(json, isItem) {
+    const body = parseJson(json);
+    if (!isRecord(body)) {
+        return null;
+    }
+    const { data, pages, items, prev } = body;
+    if (!Array.isArray(data) || !isCount(pages) || !isCount(items)) {
+        return null;
+    }
+    if (prev !== null && !isCount(prev)) {
+        return null;
+    }
+    const values = data;
+    return {
+        data: values.filter(isItem),
+        page: prev === null ? 1 : prev + 1,
+        pages: Math.max(1, pages),
+        total: items,
+    };
+}
 //# sourceMappingURL=parse.js.map

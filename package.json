@@ -8,8 +8,9 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
-    "api": "json-server api/db.json --port 3000",
-    "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\""
+    "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",
+    "checks": "tsc && node js/checks.js",
+    "api": "json-server api/db.json --port 3000"
   },
   "devDependencies": {
     "json-server": "1.0.0-beta.15",
