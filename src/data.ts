@@ -1,9 +1,4 @@
-// Дані каталогу «Світ Подорожей».
-// Назви полів збігаються зі словником моделі docs/model.md.
-// Модуль містить лише дані, без логіки.
 import type { Destination } from './types/destination.js';
- 
-// readonly забороняє push, sort і splice: каталог читає дані, але не змінює їх.
 export const destinations: readonly Destination[] = [
     {
         id: 'kyoto',
@@ -257,6 +252,48 @@ export const destinations: readonly Destination[] = [
             { month: 'Квітень', temperature: 7, precipitation: 30 },
             { month: 'Липень', temperature: 18, precipitation: 70 },
             { month: 'Жовтень', temperature: 9, precipitation: 50 },
+        ],
+    },
+    {
+        id: 'marrakech',
+        title: 'Марракеш, Марокко',
+        category: 'africa',
+        price: 95,
+        addedAt: '2026-05-18',
+        bestMonth: 4,
+        bestMonths: [3, 4, 10],
+        inStock: true,
+        itemCode: 'MA-013',
+        image: 'images/placeholder.svg',
+        imageSmall: 'images/placeholder.svg',
+        imageAlt: 'Ринок серед червоних стін старого міста Марракеш',
+        description: 'Місто з яскравими ринками, червоними стінами медини й тінистими садами посеред пустельного краю.',
+        climate: [
+            { month: 'Січень', temperature: 13, precipitation: 30 },
+            { month: 'Квітень', temperature: 21, precipitation: 25 },
+            { month: 'Липень', temperature: 36, precipitation: 3 },
+            { month: 'Жовтень', temperature: 25, precipitation: 25 },
+        ],
+    },
+    {
+        id: 'cape-town',
+        title: 'Кейптаун, ПАР',
+        category: 'africa',
+        price: 130,
+        addedAt: '2026-06-09',
+        bestMonth: 2,
+        bestMonths: [1, 2, 3],
+        inStock: true,
+        itemCode: 'ZA-014',
+        image: 'images/placeholder.svg',
+        imageSmall: 'images/placeholder.svg',
+        imageAlt: 'Столова гора над затокою й містом Кейптаун',
+        description: 'Місто між океаном і Столовою горою з пляжами, виноградниками та оглядовими майданчиками.',
+        climate: [
+            { month: 'Січень', temperature: 21, precipitation: 15 },
+            { month: 'Квітень', temperature: 18, precipitation: 45 },
+            { month: 'Липень', temperature: 12, precipitation: 90 },
+            { month: 'Жовтень', temperature: 16, precipitation: 55 },
         ],
     },
 ];
