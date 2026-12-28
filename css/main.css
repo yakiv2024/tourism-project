@@ -34,17 +34,18 @@
     :root {
         color-scheme: light dark;
  
-        --color-bg: #f3f8fc;
-        --color-surface: #ffffff;
-        --color-text: #183447;
-        --color-text-muted: #526879;
-        --color-accent: #087a9a;
-        --color-accent-hover: #065c75;
-        --color-on-accent: #ffffff;
-        --color-border: #718b9b;
-        --color-focus: #a65400;
-        --color-error: #b42318;
-        --color-row: #e5f0f5;
+        --color-bg: light-dark(#f3f8fc, #101b26);
+        --color-surface: light-dark(#ffffff, #1c2c3b);
+        --color-text: light-dark(#183447, #f2f7fb);
+        --color-text-muted: light-dark(#526879, #b6c8d6);
+        --color-accent: light-dark(#087a9a, #68d6e6);
+        --color-accent-hover: light-dark(#065c75, #a5eaf2);
+        --color-on-accent: light-dark(#ffffff, #10232e);
+        --color-border: light-dark(#718b9b, #91a9b8);
+        --color-focus: light-dark(#a65400, #ffbf47);
+        --color-error: light-dark(#b42318, #ff9c91);
+        --color-row: light-dark(#e5f0f5, #283d4d);
+        --shadow-color: light-dark(rgb(0 0 0 / 10%), rgb(0 0 0 / 30%));
  
         --font-body: system-ui, Arial, sans-serif;
         --font-heading: Georgia, serif;
@@ -52,13 +53,13 @@
         --space-xs: 0.25rem;
         --space-s: 0.5rem;
         --space-m: 1rem;
-        --space-l: 2rem;
+        --space-l: clamp(1rem, 0.6rem + 1.6vw, 2rem);
  
         --radius-s: 0.5rem;
         --radius-m: 1rem;
         --radius-l: 2rem;
  
-        --shadow-card: 0 4px 16px rgb(0 0 0 / 10%);
+        --shadow-card: 0 4px 16px var(--shadow-color);
     }
  
     body {
@@ -75,7 +76,11 @@
     }
  
     h1 {
-        font-size: 2rem;
+        font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+    }
+ 
+    h2 {
+        font-size: clamp(1.3rem, 1.1rem + 1vw, 1.75rem);
     }
  
     a {
@@ -105,23 +110,6 @@
  
     address {
         font-style: normal;
-    }
- 
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --color-bg: #101b26;
-            --color-surface: #1c2c3b;
-            --color-text: #f2f7fb;
-            --color-text-muted: #b6c8d6;
-            --color-accent: #68d6e6;
-            --color-accent-hover: #a5eaf2;
-            --color-on-accent: #10232e;
-            --color-border: #91a9b8;
-            --color-focus: #ffbf47;
-            --color-error: #ff9c91;
-            --color-row: #283d4d;
-            --shadow-card: 0 4px 18px rgb(0 0 0 / 30%);
-        }
     }
 }
  
