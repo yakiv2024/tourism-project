@@ -2078,3 +2078,89 @@
     }
 }
  
+/* ЛР16. Навігація: на вузькому екрані – popover, з 40rem – рядок у шапці */
+@layer components {
+ 
+    .site-header {
+        column-gap: var(--space-m);
+    }
+ 
+    .site-header__logo {
+        font-size: 1.1rem;
+    }
+ 
+    .site-header__logo img {
+        inline-size: 2rem;
+        block-size: 2rem;
+    }
+ 
+    .site-header__menu-button {
+        margin-inline-start: auto;
+        min-block-size: 2.75rem;
+    }
+ 
+    .site-nav[popover] {
+        margin: 0;
+        inset: 4.5rem var(--space-m) auto auto;
+        inline-size: min(20rem, calc(100% - 2 * var(--space-m)));
+        padding: var(--space-s);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius-m);
+        background: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--shadow-card);
+    }
+ 
+    .site-nav[popover] .site-nav__list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+ 
+    .site-nav[popover] .site-nav__link {
+        display: block;
+        min-block-size: 2.75rem;
+    }
+ 
+    @media (width >= 40rem) {
+        .site-header {
+            column-gap: var(--space-l);
+        }
+ 
+        .site-header__logo {
+            font-size: 1.5rem;
+        }
+ 
+        .site-header__logo img {
+            inline-size: 2.5rem;
+            block-size: 2.5rem;
+        }
+ 
+        .site-header__menu-button {
+            display: none;
+        }
+ 
+        .site-nav[popover] {
+            display: block;
+            position: static;
+            inset: auto;
+            inline-size: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            overflow: visible;
+        }
+ 
+        .site-nav[popover] .site-nav__list {
+            flex-direction: row;
+            align-items: center;
+        }
+ 
+        .site-nav[popover] .site-nav__link {
+            display: inline-block;
+            min-block-size: 0;
+        }
+    }
+}
+ 
