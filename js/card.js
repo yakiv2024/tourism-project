@@ -1,5 +1,6 @@
 import { buildDetailsUrl, formatAvailability, formatCategory, formatDate, formatMonth, formatPrice, } from './format.js';
 import { requireElement } from './dom.js';
+import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, CARD_SIZES, buildSrcset, hasResponsiveImages, } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
 export function createCard(item, template, options = {}) {
     const { query = '', favorites = new Set(), withActions = true } = options;
@@ -14,9 +15,14 @@ export function createCard(item, template, options = {}) {
     link.replaceChildren(...createHighlightedText(item.title, query));
     link.href = buildDetailsUrl(item.id, document.baseURI);
     const image = requireElement('.card__image', HTMLImageElement, card);
-    image.src = item.imageSmall;
-    image.srcset = `${item.imageSmall} 320w, ${item.image} 800w`;
-    image.sizes = '(max-width: 600px) 320px, 800px';
+    if (hasResponsiveImages(item.id, item.image)) {
+        image.srcset = buildSrcset(item.id);
+        image.sizes = CARD_SIZES;
+        image.width = CARD_IMAGE_WIDTH;
+        image.height = CARD_IMAGE_HEIGHT;
+    }
+    image.loading = 'lazy';
+    image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
     image.alt = item.imageAlt;
     const description = requireElement('.card__description', HTMLParagraphElement, card);
     description.id = descriptionId;
