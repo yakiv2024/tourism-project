@@ -2212,3 +2212,26 @@
     }
 }
  
+/* ЛР16. Зображення на сторінці деталей: квадрат на вузькому екрані, широка обкладинка з 40rem */
+@layer components {
+ 
+    .destination__picture {
+        display: block;
+    }
+ 
+    .destination__image {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--radius-m);
+    }
+ 
+    @media (width >= 40rem) {
+        .destination__image {
+            aspect-ratio: 16 / 9;
+        }
+    }
+}
+ 

@@ -88,7 +88,11 @@
  
                 <div class="destination__layout">
                     <figure class="destination__figure">
-                        <img class="destination__image" src="images/placeholder.svg" width="800" height="533" alt="" fetchpriority="high">
+                        <picture class="destination__picture">
+                            <source class="destination__source-wide" media="(width >= 40rem)">
+                            <source class="destination__source-square">
+                            <img class="destination__image" src="images/placeholder.svg" width="720" height="720" alt="" fetchpriority="high">
+                        </picture>
                         <figcaption class="destination__caption"></figcaption>
                     </figure>
  

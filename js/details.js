@@ -1,5 +1,6 @@
 import { createCard } from './card.js';
 import { requireElement } from './dom.js';
+import { SQUARE_SIZES, WIDE_SIZES, buildSquareSrcset, buildWideSrcset, hasResponsiveImages, } from './image-sources.js';
 import { formatAvailability, formatCategory, formatDate, formatMonth, formatPrecipitation, formatPrice, formatTemperature, } from './format.js';
 function createSpecRow(term, value) {
     const row = document.createElement('div');
@@ -47,7 +48,22 @@ export function createDetails(item, template) {
     article.dataset.inStock = String(item.inStock);
     requireElement('.destination__title', HTMLHeadingElement, article).textContent = item.title;
     const image = requireElement('.destination__image', HTMLImageElement, article);
-    image.src = item.image;
+    if (hasResponsiveImages(item.id, item.image)) {
+        const wide = requireElement('.destination__source-wide', HTMLSourceElement, article);
+        wide.srcset = buildWideSrcset(item.id);
+        wide.sizes = WIDE_SIZES;
+        const square = requireElement('.destination__source-square', HTMLSourceElement, article);
+        square.srcset = buildSquareSrcset(item.id);
+        square.sizes = SQUARE_SIZES;
+        image.src = `images/${encodeURIComponent(item.id)}-square-720.webp`;
+    }
+    else {
+        article.querySelector('.destination__source-wide')?.remove();
+        article.querySelector('.destination__source-square')?.remove();
+        image.removeAttribute('width');
+        image.removeAttribute('height');
+        image.src = item.image;
+    }
     image.alt = item.imageAlt;
     requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
     requireElement('.specs', HTMLDListElement, article).append(createSpecRow('Регіон', formatCategory(item.category)), createSpecRow('Денний бюджет', createPrice(item.price)), createSpecRow('Найкращий сезон', formatMonth(item.bestMonth)), createSpecRow('Статус', formatAvailability(item.inStock)), createSpecRow('Код напрямку', item.itemCode ?? '–'), createSpecRow('Додано до каталогу', createDate(item.addedAt)));

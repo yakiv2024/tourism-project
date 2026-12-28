@@ -17,3 +17,22 @@ export function hasResponsiveImages(id: string, image: string): boolean {
     return image === buildImagePath(id, CARD_IMAGE_WIDTH);
 }
  
+export const WIDE_WIDTHS: readonly number[] = [960, 1440];
+export const SQUARE_WIDTHS: readonly number[] = [480, 720];
+export const WIDE_SIZES = '(width >= 64rem) 32rem, 45vw';
+export const SQUARE_SIZES = '100vw';
+ 
+function buildVariantSrcset(id: string, variant: string, widths: readonly number[]): string {
+    return widths
+        .map((width) => `images/${encodeURIComponent(id)}-${variant}-${width}.webp ${width}w`)
+        .join(', ');
+}
+ 
+export function buildWideSrcset(id: string): string {
+    return buildVariantSrcset(id, 'wide', WIDE_WIDTHS);
+}
+ 
+export function buildSquareSrcset(id: string): string {
+    return buildVariantSrcset(id, 'square', SQUARE_WIDTHS);
+}
+ 

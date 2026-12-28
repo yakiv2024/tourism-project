@@ -11,4 +11,19 @@ export function buildSrcset(id, widths = IMAGE_WIDTHS) {
 export function hasResponsiveImages(id, image) {
     return image === buildImagePath(id, CARD_IMAGE_WIDTH);
 }
+export const WIDE_WIDTHS = [960, 1440];
+export const SQUARE_WIDTHS = [480, 720];
+export const WIDE_SIZES = '(width >= 64rem) 32rem, 45vw';
+export const SQUARE_SIZES = '100vw';
+function buildVariantSrcset(id, variant, widths) {
+    return widths
+        .map((width) => `images/${encodeURIComponent(id)}-${variant}-${width}.webp ${width}w`)
+        .join(', ');
+}
+export function buildWideSrcset(id) {
+    return buildVariantSrcset(id, 'wide', WIDE_WIDTHS);
+}
+export function buildSquareSrcset(id) {
+    return buildVariantSrcset(id, 'square', SQUARE_WIDTHS);
+}
 //# sourceMappingURL=image-sources.js.map
