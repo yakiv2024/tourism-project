@@ -1353,11 +1353,21 @@
 /* ЛР7. Сторінка деталей */
 @layer components {
  
-    /* Стаття – сітка з двох стовпців з auto-fit: фото й характеристики поруч,
-       на вузькому екрані стовпець один і вони стають один під одним */
+    /* Стаття на вузькому екрані – один стовпець областей сітки в порядку розмітки.
+       Ширші каркаси переписують лише grid-template-columns і grid-template-areas
+       (див. блок «ЛР16. Каркас сторінок»), правила окремих блоків не змінюються */
     .destination {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "title"
+            "figure"
+            "specs"
+            "overview"
+            "climate"
+            "reviews"
+            "related"
+            "back";
         gap: var(--space-l);
         align-items: start;
     }
@@ -1367,11 +1377,9 @@
         display: contents;
     }
  
-    /* Заголовок, огляд, таблиця витрат і кнопка повернення – на всю ширину */
     .destination__title,
     .destination > .destination__section,
     .destination__back {
-        grid-column: 1 / -1;
         margin: 0;
     }
  
@@ -1958,6 +1966,115 @@
  
     .dialog__title {
         margin-block: 0 var(--space-s);
+    }
+}
+ 
+/* ЛР16. Каркас сторінок: mobile first, медіазапити лише переписують сітку */
+@layer components {
+ 
+    .destination__title { grid-area: title; }
+    .destination__figure { grid-area: figure; }
+    .destination__specs { grid-area: specs; }
+    .destination > #overview { grid-area: overview; }
+    .destination > #climate { grid-area: climate; }
+    .destination > #reviews { grid-area: reviews; }
+    .destination > #related { grid-area: related; }
+    .destination__back { grid-area: back; }
+ 
+    .catalog {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+    }
+ 
+    .catalog > #catalog-title {
+        margin-block-start: 0;
+    }
+ 
+    .filters__categories {
+        flex-basis: 100%;
+    }
+ 
+    .chips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-block-end: var(--space-xs);
+        scrollbar-width: thin;
+    }
+ 
+    .chip {
+        flex: none;
+    }
+ 
+    @media (width >= 40rem) {
+        .destination {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-areas:
+                "title title"
+                "figure specs"
+                "overview overview"
+                "climate climate"
+                "reviews reviews"
+                "related related"
+                "back back";
+        }
+ 
+        .chips {
+            flex-wrap: wrap;
+            overflow-x: visible;
+        }
+    }
+ 
+    @media (width >= 64rem) {
+        .catalog {
+            grid-template-columns: 16rem minmax(0, 1fr);
+            column-gap: var(--space-l);
+        }
+ 
+        .catalog > * {
+            grid-column: 2;
+        }
+ 
+        .catalog > #catalog-title {
+            grid-column: 1 / -1;
+        }
+ 
+        .catalog > .filters {
+            grid-column: 1;
+            grid-row: 2 / span 12;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            align-self: start;
+            margin-block-start: 0;
+            position: sticky;
+            inset-block-start: var(--space-m);
+        }
+ 
+        .filters__field--search,
+        .filters__field--sort,
+        .filters__categories {
+            flex: none;
+        }
+ 
+        .filters__actions {
+            margin: 0;
+        }
+ 
+        .chips {
+            flex-wrap: wrap;
+        }
+ 
+        .destination {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) 14rem;
+            grid-template-areas:
+                "title title title"
+                "figure specs related"
+                "overview overview related"
+                "climate climate related"
+                "reviews reviews related"
+                "back back back";
+        }
     }
 }
  
