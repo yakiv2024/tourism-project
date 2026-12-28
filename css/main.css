@@ -2164,3 +2164,63 @@
     }
 }
  
+/* ЛР16. Контейнерні запити: картка адаптується до місця, а не до вікна */
+@layer components {
+ 
+    .catalog__item {
+        container: card / inline-size;
+    }
+ 
+    .card__title {
+        font-size: clamp(1.1rem, 0.9rem + 1.5cqi, 1.5rem);
+    }
+ 
+    @container card (width < 15rem) {
+        .card {
+            grid-row: auto;
+            grid-template-rows: none;
+            grid-template-columns: 5rem minmax(0, 1fr);
+            column-gap: var(--space-s);
+            align-items: start;
+        }
+ 
+        .card__media {
+            grid-column: 1;
+            grid-row: 1 / span 3;
+        }
+ 
+        .card__title,
+        .card__tags,
+        .card__meta {
+            grid-column: 2;
+        }
+ 
+        .card__title {
+            grid-row: 1;
+            font-size: 1rem;
+        }
+ 
+        .card__tags {
+            grid-row: 2;
+            padding-block-start: 0;
+            border-block-start: 0;
+        }
+ 
+        .card__meta {
+            grid-row: 3;
+        }
+ 
+        .card__media img {
+            aspect-ratio: 1;
+        }
+ 
+        .card__description,
+        .card__badge,
+        .card__status,
+        .card__actions,
+        .card__date {
+            display: none;
+        }
+    }
+}
+ 
