@@ -19,5 +19,31 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
+        coverage: {
+            provider: 'v8',
+            reporter: ['text', 'html'],
+            reportsDirectory: 'coverage',
+            include: [
+                'src/collection.ts',
+                'src/paginate.ts',
+                'src/validators.ts',
+                'src/format.ts',
+                'src/parse.ts',
+                'src/guards.ts',
+                'src/plan.ts',
+                'src/favorites.ts',
+                'src/catalog-query.ts',
+                'src/catalog-params.ts',
+                'src/storage.ts',
+                'src/http-service.ts',
+                'src/retry.ts',
+                'src/delay.ts',
+                'src/errors.ts',
+            ],
+            thresholds: {
+                lines: 80,
+                perFile: true,
+            },
+        },
     },
 });

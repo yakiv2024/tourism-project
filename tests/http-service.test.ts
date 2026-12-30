@@ -32,7 +32,7 @@ function createFakeFetch(...outcomes: (Response | Error)[]): {
         if (outcome === undefined) {
             return Promise.reject(new Error('Для запиту немає підготовленої відповіді'));
         }
-        return outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(outcome);
+        return outcome instanceof Response ? Promise.resolve(outcome) : Promise.reject(outcome);
     };
     return { fetchFn, calls };
 }
