@@ -6,6 +6,7 @@ import { describeError } from './load-state.js';
 import { retry } from './retry.js';
 import { formatAvailability, formatCategory, formatResultsCount } from './format.js';
 const rows = requireElement('#admin-rows', HTMLTableSectionElement);
+const tableWrapper = requireElement('.table-wrapper', HTMLDivElement);
 const status = requireElement('#admin-status', HTMLParagraphElement);
 const retryButton = requireElement('#admin-retry', HTMLButtonElement);
 const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
@@ -45,6 +46,7 @@ function createRow(item) {
     return row;
 }
 async function load() {
+    tableWrapper.setAttribute('aria-busy', 'true');
     retryButton.hidden = true;
     status.textContent = 'Завантаження…';
     try {
@@ -58,6 +60,9 @@ async function load() {
         status.textContent = info.message;
         retryButton.hidden = !info.canRetry;
         console.error(error);
+    }
+    finally {
+        tableWrapper.removeAttribute('aria-busy');
     }
 }
 retryButton.addEventListener('click', () => {

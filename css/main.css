@@ -2307,3 +2307,9 @@
     }
 }
  
+@layer components {
+    .admin .table-wrapper[aria-busy="true"] {
+        min-block-size: 100rem;
+    }
+}
+ 

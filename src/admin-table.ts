@@ -8,6 +8,7 @@ import { retry } from './retry.js';
 import { formatAvailability, formatCategory, formatResultsCount } from './format.js';
  
 const rows = requireElement('#admin-rows', HTMLTableSectionElement);
+const tableWrapper = requireElement('.table-wrapper', HTMLDivElement);
 const status = requireElement('#admin-status', HTMLParagraphElement);
 const retryButton = requireElement('#admin-retry', HTMLButtonElement);
  
@@ -57,6 +58,7 @@ function createRow(item: Destination): HTMLTableRowElement {
 }
  
 async function load(): Promise<void> {
+    tableWrapper.setAttribute('aria-busy', 'true');
     retryButton.hidden = true;
     status.textContent = 'Завантаження…';
     try {
@@ -72,6 +74,8 @@ async function load(): Promise<void> {
         status.textContent = info.message;
         retryButton.hidden = !info.canRetry;
         console.error(error);
+    } finally {
+        tableWrapper.removeAttribute('aria-busy');
     }
 }
  
