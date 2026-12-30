@@ -55,8 +55,8 @@ showNoticeFromUrl(notice);
 let query = readCatalogQuery(new URLSearchParams(window.location.search));
 fillFilterForm(form, query);
  
-async function show(): Promise<void> {
-    const page = await loadCatalog(service, view, query, nextSignal());
+async function show(animate: boolean): Promise<void> {
+    const page = await loadCatalog(service, view, query, nextSignal(), animate);
     if (page !== null && page.page !== query.page) {
         query = { ...query, page: page.page };
         window.history.replaceState(null, '', buildCatalogHref(view.path, query));
@@ -71,7 +71,7 @@ function navigate(next: CatalogQuery, mode: 'push' | 'replace'): Promise<void> {
     } else {
         window.history.replaceState(null, '', href);
     }
-    return show();
+    return show(true);
 }
  
 const updateFromSearch = debounce(() => {
@@ -120,11 +120,11 @@ pagination.addEventListener('click', (event) => {
 window.addEventListener('popstate', () => {
     query = readCatalogQuery(new URLSearchParams(window.location.search));
     fillFilterForm(form, query);
-    void show();
+    void show(true);
 });
  
 retryButton.addEventListener('click', () => {
-    void show();
+    void show(false);
 });
  
 list.addEventListener('click', createCatalogClickHandler(list, {
@@ -134,5 +134,5 @@ list.addEventListener('click', createCatalogClickHandler(list, {
 }));
  
 updateFavoritesCounter(counter, favorites);
-void show();
+void show(false);
  
