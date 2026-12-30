@@ -37,6 +37,7 @@ export function createCard(
     card.dataset.id = item.id;
     card.dataset.inStock = String(item.inStock);
     card.dataset.category = item.category;
+    card.dataset.title = item.title;
  
     const link = requireElement('.card__title-link', HTMLAnchorElement, card);
     link.replaceChildren(...createHighlightedText(item.title, query));
@@ -71,9 +72,11 @@ export function createCard(
  
     const favorite = requireElement('[data-action="favorite"]', HTMLButtonElement, card);
     favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
+    favorite.setAttribute('aria-label', `У вибране: ${item.title}`);
  
     const toggle = requireElement('[data-action="toggle-description"]', HTMLButtonElement, card);
     toggle.setAttribute('aria-controls', descriptionId);
+    toggle.setAttribute('aria-label', `Показати опис: ${item.title}`);
  
     if (!withActions) {
         requireElement('.card__actions', HTMLParagraphElement, card).remove();

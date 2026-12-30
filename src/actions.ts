@@ -41,7 +41,9 @@ function toggleDescription(button: HTMLButtonElement, card: HTMLElement): void {
     const description = requireElement('.card__description', HTMLParagraphElement, card);
     const expanded = button.getAttribute('aria-expanded') === 'true';
     button.setAttribute('aria-expanded', String(!expanded));
-    button.textContent = expanded ? 'Показати опис' : 'Сховати опис';
+    const text = expanded ? 'Показати опис' : 'Сховати опис';
+    button.textContent = text;
+    button.setAttribute('aria-label', `${text}: ${card.dataset.title ?? ''}`);
     description.hidden = expanded;
 }
  

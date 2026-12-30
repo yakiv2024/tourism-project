@@ -45,7 +45,7 @@ export function renderPagination(
     const list = document.createElement('ul');
     list.className = 'pagination__list';
     if (query.page > 1) {
-        list.append(createLink(path, query, query.page - 1, 'Назад', 'Попередня сторінка'));
+        list.append(createLink(path, query, query.page - 1, 'Назад', 'Назад, попередня сторінка'));
     }
     for (let page = 1; page <= pages; page += 1) {
         list.append(
@@ -55,7 +55,7 @@ export function renderPagination(
         );
     }
     if (query.page < pages) {
-        list.append(createLink(path, query, query.page + 1, 'Далі', 'Наступна сторінка'));
+        list.append(createLink(path, query, query.page + 1, 'Далі', 'Далі, наступна сторінка'));
     }
     nav.replaceChildren(list);
     nav.hidden = false;
