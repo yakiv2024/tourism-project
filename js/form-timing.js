@@ -3,7 +3,6 @@ import { checkAndShow, clearAllErrors, hasShownError, renderErrorSummary, valida
 const CHANGE_TYPES = new Set(['checkbox', 'radio', 'select-one']);
 export function attachValidation(form, options) {
     const { rules, getContext, summary, onSuccess, onReset } = options;
-    // без JavaScript атрибута novalidate немає, і працює вбудована перевірка
     form.noValidate = true;
     function recheckDependents(name) {
         for (const dependent of rules.dependencies.get(name) ?? []) {

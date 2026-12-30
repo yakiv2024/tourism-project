@@ -6,6 +6,7 @@
   "description": "Каталог туристичних напрямків «Світ Подорожей»",
   "scripts": {
     "build": "tsc",
+    "css": "node scripts/minify-css.mjs",
     "watch": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",

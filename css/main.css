@@ -1648,6 +1648,7 @@
     }
  
     .catalog__status {
+        min-block-size: 1.6em;
         margin: 0 0 var(--space-m);
         color: var(--color-text-muted);
         font-weight: 600;
@@ -1850,7 +1851,7 @@
     }
  
     .details-root[aria-busy="true"] {
-        min-block-size: 8rem;
+        min-block-size: 100svh;
     }
  
     .traveler-reviews__list {
@@ -2284,6 +2285,24 @@
  
         .card__actions {
             gap: var(--space-s);
+        }
+    }
+}
+ 
+@layer components {
+    .stats {
+        min-block-size: 22rem;
+    }
+ 
+    @media (width >= 40rem) {
+        .stats {
+            min-block-size: 14.75rem;
+        }
+    }
+ 
+    @media (width >= 64rem) {
+        .stats {
+            min-block-size: 11rem;
         }
     }
 }

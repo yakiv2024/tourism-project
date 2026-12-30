@@ -1,12 +1,9 @@
 import { requireElement } from './dom.js';
 import { formatFavoritesCount } from './format.js';
-// Дії в картках: перелік, тип-об'єднання, функція-перевірка і вичерпний switch.
 export const CARD_ACTIONS = ['favorite', 'toggle-description', 'reset-filters'];
-// dataset.action має тип string | undefined, тому значення перевіряється перед використанням
 export function isCardAction(value) {
     return CARD_ACTIONS.some((action) => action === value);
 }
-// картка кнопки; порожній стан каталогу картки не має, тому результат може бути null
 function findCard(button) {
     const card = button.closest('.card');
     return card instanceof HTMLElement ? card : null;
@@ -63,9 +60,6 @@ function runAction(action, button, handlers) {
         }
     }
 }
-// один обробник на весь список, дію беремо з data-action
-// список передається параметром, а не береться з event.currentTarget: тип відомий точно
-// вибране зберігається в наборі id, тому не губиться після фільтрації
 export function handleCatalogClick(event, list, handlers) {
     if (!(event.target instanceof Element)) {
         return;

@@ -22,7 +22,64 @@
     <meta name="twitter:title" content="Напрямок – Світ Подорожей">
     <meta name="twitter:description" content="Детальна інформація про туристичний напрямок: опис, бюджет, характеристики, клімат і відгуки туристів.">
     <meta name="twitter:image" content="https://yakiv2024.github.io/tourism-project/images/og/catalog.jpg">
-    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/main.min.css">
+    <link rel="modulepreload" href="js/details-page.js">
+    <link rel="modulepreload" href="js/dom.js">
+    <link rel="modulepreload" href="js/details-loader.js">
+    <link rel="modulepreload" href="js/config.js">
+    <link rel="modulepreload" href="js/errors.js">
+    <link rel="modulepreload" href="js/mock-service.js">
+    <link rel="modulepreload" href="js/types/catalog-query.js">
+    <link rel="modulepreload" href="js/data.js">
+    <link rel="modulepreload" href="js/reviews-data.js">
+    <link rel="modulepreload" href="js/collection.js">
+    <link rel="modulepreload" href="js/types/destination.js">
+    <link rel="modulepreload" href="js/paginate.js">
+    <link rel="modulepreload" href="js/delay.js">
+    <link rel="modulepreload" href="js/parse.js">
+    <link rel="modulepreload" href="js/guards.js">
+    <link rel="modulepreload" href="js/types/filter-state.js">
+    <link rel="modulepreload" href="js/types/review.js">
+    <link rel="modulepreload" href="js/form-values.js">
+    <link rel="modulepreload" href="js/create-service.js">
+    <link rel="modulepreload" href="js/http-service.js">
+    <link rel="modulepreload" href="js/catalog-params.js">
+    <link rel="modulepreload" href="js/load-state.js">
+    <link rel="modulepreload" href="js/retry.js">
+    <link rel="modulepreload" href="js/notice.js">
+    <link rel="modulepreload" href="js/details-view.js">
+    <link rel="modulepreload" href="js/details.js">
+    <link rel="modulepreload" href="js/card.js">
+    <link rel="modulepreload" href="js/format.js">
+    <link rel="modulepreload" href="js/image-sources.js">
+    <link rel="modulepreload" href="js/highlight.js">
+    <link rel="modulepreload" href="js/page-meta.js">
+    <link rel="modulepreload" href="js/structured-data.js">
+    <link rel="modulepreload" href="js/feedback.js">
+    <link rel="modulepreload" href="js/validators.js">
+    <link rel="modulepreload" href="js/form-validation.js">
+    <link rel="modulepreload" href="js/form-fields.js">
+    <link rel="modulepreload" href="js/messages.js">
+    <link rel="modulepreload" href="js/form-timing.js">
+    <link rel="modulepreload" href="js/form-data.js">
+    <script>
+        (() => {
+            const id = new URLSearchParams(location.search).get('id');
+            if (id === null || !/^[a-z0-9-]+$/.test(id)) {
+                return;
+            }
+            const wide = matchMedia('(width >= 40rem)').matches;
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'image';
+            link.setAttribute('fetchpriority', 'high');
+            link.setAttribute('imagesrcset', wide
+                ? `images/${id}-wide-960.webp 960w, images/${id}-wide-1440.webp 1440w`
+                : `images/${id}-square-480.webp 480w, images/${id}-square-720.webp 720w`);
+            link.setAttribute('imagesizes', wide ? '(width >= 64rem) 32rem, 45vw' : '100vw');
+            document.head.append(link);
+        })();
+    </script>
     <script type="module" src="js/details-page.js"></script>
     <script type="module" src="js/feedback.js"></script>
 </head>
@@ -92,7 +149,7 @@
  
         <p id="details-status" class="details-status" role="status" aria-live="polite"></p>
  
-        <div id="details-root" class="details-root">
+        <div id="details-root" class="details-root" aria-busy="true">
             <noscript>
                 <p>Сторінка напрямку формується засобами JavaScript. Увімкніть JavaScript у браузері.</p>
             </noscript>
@@ -195,7 +252,7 @@
                 </li>
             </template>
  
-        <section id="review" class="review" aria-labelledby="review-title">
+        <section id="review" class="review" aria-labelledby="review-title" hidden>
             <h2 id="review-title">Відгук туриста</h2>
  
             <p>

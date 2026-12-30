@@ -1,5 +1,5 @@
 export const IMAGE_WIDTHS = [320, 480, 640, 960];
-export const CARD_SIZES = '(width >= 64rem) 20rem, (width >= 40rem) 45vw, 100vw';
+export const CARD_SIZES = '(width >= 64rem) 20rem, (width >= 40rem) 45vw, calc(100vw - 4.5rem)';
 export const CARD_IMAGE_WIDTH = 960;
 export const CARD_IMAGE_HEIGHT = 640;
 export function buildImagePath(id, width) {

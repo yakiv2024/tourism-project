@@ -2,14 +2,11 @@ import { requireElement, requireElements } from './dom.js';
 import { requireField } from './form-fields.js';
 import { isCategory, isMonth } from './guards.js';
 import { normalizeSpaces, parseOptionalNumber, readAllText, readText, } from './form-values.js';
-// текст біля поля, якщо значення не вдалося розібрати (розмітку могли змінити)
 export const PARSE_ERROR_MESSAGE = 'Не вдалося розібрати значення поля. Перевірте його й спробуйте ще раз';
 function textOrNull(data, name) {
     const text = normalizeSpaces(readText(data, name));
     return text === '' ? null : text;
 }
-// кожне значення групи прапорців перетворюється на число й перевіряється;
-// одне неприпустиме значення робить усю групу неприпустимою
 export function readMonths(data) {
     const months = [];
     for (const text of readAllText(data, 'bestMonths')) {
@@ -21,7 +18,6 @@ export function readMonths(data) {
     }
     return months;
 }
-// FormData → об'єкт за словником моделі docs/model.md
 export function formDataToItem(data, id) {
     const category = readText(data, 'category');
     if (!isCategory(category)) {
@@ -70,8 +66,6 @@ export function formDataToReview(data) {
         consent: data.has('consent'),
     };
 }
-// встановлює властивості полів, а не атрибути
-// відносний шлях до фото перетворюється на повну адресу, бо поле має type="url"
 export function fillForm(form, item, baseHref) {
     requireField(form, 'id').value = item.id;
     requireField(form, 'title').value = item.title;

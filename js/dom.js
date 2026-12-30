@@ -1,6 +1,3 @@
-// Пошук обов'язкового елемента. Другий параметр – клас очікуваного елемента:
-// перевірка instanceof виконується під час виконання і водночас звужує тип результату.
-// Якщо елемента немає або він іншого типу, помилка видна одразу й називає селектор.
 export function requireElement(selector, type, root = document) {
     const element = root.querySelector(selector);
     if (!(element instanceof type)) {
@@ -8,11 +5,9 @@ export function requireElement(selector, type, root = document) {
     }
     return element;
 }
-// усі елементи за селектором, відфільтровані за класом: масив точного типу без твердження
 export function requireElements(selector, type, root = document) {
     return Array.from(root.querySelectorAll(selector)).filter((element) => element instanceof type);
 }
-// повідомлення «не знайдено» з посиланням для будь-якої сторінки
 export function createNotFoundMessage(text, href, linkText) {
     const section = document.createElement('section');
     section.className = 'not-found';
@@ -27,7 +22,6 @@ export function createNotFoundMessage(text, href, linkText) {
     section.append(title, paragraph, link);
     return section;
 }
-// дата РРРР-ММ-ДД за місцевим часом; обчислюється в точці входу й передається в правила
 export function todayIso(now = new Date()) {
     const pad = (number) => String(number).padStart(2, '0');
     return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;

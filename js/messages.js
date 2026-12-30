@@ -1,4 +1,3 @@
-// порядок важливий: показується повідомлення про першу невиконану умову
 const VALIDITY_KEYS = [
     'valueMissing',
     'badInput',
@@ -19,7 +18,6 @@ function missing(field) {
     }
     return field instanceof HTMLSelectElement ? 'Оберіть значення зі списку' : 'Заповніть це поле';
 }
-// minLength і maxLength є в полі введення й текстовій області, але не в списку
 function tooShort(field) {
     return field instanceof HTMLSelectElement
         ? 'Значення занадто коротке'
@@ -30,7 +28,6 @@ function tooLong(field) {
         ? 'Значення занадто довге'
         : `Введіть не більше ${field.maxLength} символів`;
 }
-// min, max і step є лише в полі введення
 function rangeUnderflow(field) {
     if (!(field instanceof HTMLInputElement)) {
         return 'Значення занадто мале';
@@ -52,7 +49,6 @@ function stepMismatch(field) {
         ? `Введіть ціле число з кроком ${field.step}`
         : 'Значення не відповідає кроку';
 }
-// Record вимагає повідомлення для кожного ключа validity зі списку
 const MESSAGES = {
     valueMissing: missing,
     badInput: () => 'Введіть число',

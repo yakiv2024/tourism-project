@@ -2,8 +2,9 @@ import { buildDetailsUrl, formatAvailability, formatCategory, formatDate, format
 import { requireElement } from './dom.js';
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, CARD_SIZES, buildSrcset, hasResponsiveImages, } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
+const PRIORITY_CARDS = 2;
 export function createCard(item, template, options = {}) {
-    const { query = '', favorites = new Set(), withActions = true } = options;
+    const { query = '', favorites = new Set(), withActions = true, index = Number.POSITIVE_INFINITY } = options;
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
     const card = requireElement('.card', HTMLElement, listItem);
@@ -22,7 +23,11 @@ export function createCard(item, template, options = {}) {
         image.width = CARD_IMAGE_WIDTH;
         image.height = CARD_IMAGE_HEIGHT;
     }
-    image.loading = 'lazy';
+    const prioritized = index < PRIORITY_CARDS;
+    image.loading = prioritized ? 'eager' : 'lazy';
+    if (prioritized) {
+        image.setAttribute('fetchpriority', 'high');
+    }
     image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
     image.alt = item.imageAlt;
     const description = requireElement('.card__description', HTMLParagraphElement, card);

@@ -21,14 +21,17 @@ export interface CardOptions {
     query?: string;
     favorites?: ReadonlySet<string>;
     withActions?: boolean;
+    index?: number;
 }
+ 
+const PRIORITY_CARDS = 2;
  
 export function createCard(
     item: Destination,
     template: HTMLTemplateElement,
     options: CardOptions = {},
 ): HTMLLIElement {
-    const { query = '', favorites = new Set<string>(), withActions = true } = options;
+    const { query = '', favorites = new Set<string>(), withActions = true, index = Number.POSITIVE_INFINITY } = options;
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
     const card = requireElement('.card', HTMLElement, listItem);
@@ -50,7 +53,11 @@ export function createCard(
         image.width = CARD_IMAGE_WIDTH;
         image.height = CARD_IMAGE_HEIGHT;
     }
-    image.loading = 'lazy';
+    const prioritized = index < PRIORITY_CARDS;
+    image.loading = prioritized ? 'eager' : 'lazy';
+    if (prioritized) {
+        image.setAttribute('fetchpriority', 'high');
+    }
     image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
     image.alt = item.imageAlt;
  
