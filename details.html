@@ -185,6 +185,37 @@
                 <section id="climate" class="destination__section" aria-labelledby="climate-title">
                     <h2 id="climate-title">Клімат за сезонами</h2>
  
+                    <fieldset class="climate-filter">
+                        <legend class="climate-filter__legend">Підсвітити місяці</legend>
+                        <div class="chips">
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="best" checked>
+                                Найкращі
+                            </label>
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="winter">
+                                Зима
+                            </label>
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="spring">
+                                Весна
+                            </label>
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="summer">
+                                Літо
+                            </label>
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="autumn">
+                                Осінь
+                            </label>
+                            <label class="chip">
+                                <input class="chip__input" type="radio" name="climate-filter" value="none">
+                                Без підсвічування
+                            </label>
+                        </div>
+                    </fieldset>
+                    <p class="climate-filter__status visually-hidden" role="status"></p>
+ 
                     <table class="data-table">
                         <caption></caption>
                         <thead>

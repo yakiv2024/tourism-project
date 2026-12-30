@@ -3,6 +3,7 @@ import { requireElement } from './dom.js';
 import { SQUARE_SIZES, WIDE_SIZES, buildSquareSrcset, buildWideSrcset, hasResponsiveImages, } from './image-sources.js';
 import { formatAvailability, formatCategory, formatDate, formatMonth, formatPrecipitation, formatPrice, formatTemperature, } from './format.js';
 import { setTransitionName } from './motion.js';
+import { setupClimateFilter } from './climate-highlight.js';
 function createSpecRow(term, value) {
     const row = document.createElement('div');
     row.className = 'specs__row';
@@ -74,6 +75,7 @@ export function createDetails(item, template) {
         .textContent = `Клімат за сезонами: ${item.title}`;
     requireElement('.data-table tbody', HTMLTableSectionElement, article)
         .append(...item.climate.map(createClimateRow));
+    setupClimateFilter(article, item);
     return article;
 }
 export function createNotFound() {

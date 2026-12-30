@@ -20,6 +20,7 @@ import {
     formatTemperature,
 } from './format.js';
 import { setTransitionName } from './motion.js';
+import { setupClimateFilter } from './climate-highlight.js';
  
 function createSpecRow(term: string, value: string | Node): HTMLDivElement {
     const row = document.createElement('div');
@@ -106,6 +107,7 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
         .textContent = `Клімат за сезонами: ${item.title}`;
     requireElement('.data-table tbody', HTMLTableSectionElement, article)
         .append(...item.climate.map(createClimateRow));
+    setupClimateFilter(article, item);
  
     return article;
 }
