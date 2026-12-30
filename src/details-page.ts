@@ -37,7 +37,6 @@ async function showPage(): Promise<void> {
         return;
     }
     renderDetailsState(view, { status: 'loading' });
-    const started = performance.now();
     try {
         const data = await retry(
             (attempt) => {
@@ -47,7 +46,6 @@ async function showPage(): Promise<void> {
             { attempts: RETRY_ATTEMPTS, baseDelayMs: RETRY_BASE_DELAY_MS },
         );
         renderDetailsState(view, { status: 'success', data });
-        console.log(`Завантаження сторінки деталей: ${Math.round(performance.now() - started)} мс`);
     } catch (error) {
         if (error instanceof NotFoundError) {
             renderDetailsState(view, { status: 'not-found' });

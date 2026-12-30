@@ -64,8 +64,9 @@
     <link rel="modulepreload" href="js/form-data.js">
     <script>
         (() => {
+            const known = ["kyoto", "rome", "paris", "bali", "reykjavik", "new-york", "barcelona", "san-francisco", "jerusalem", "innsbruck", "jihlava", "gdansk", "marrakech", "cape-town"];
             const id = new URLSearchParams(location.search).get('id');
-            if (id === null || !/^[a-z0-9-]+$/.test(id)) {
+            if (id === null || !known.includes(id)) {
                 return;
             }
             const wide = matchMedia('(width >= 40rem)').matches;
