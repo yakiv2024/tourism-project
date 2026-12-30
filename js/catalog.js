@@ -8,7 +8,7 @@ export function describeNoResults(query, categoryLabel) {
 }
 export function renderCatalog(list, items, template, options = {}) {
     const { query = '', favorites } = options;
-    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index }));
+    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index, staggerIndex: index }));
     list.replaceChildren(...cards);
     return cards.length;
 }

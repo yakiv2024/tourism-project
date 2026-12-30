@@ -3,8 +3,9 @@ import { requireElement } from './dom.js';
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, CARD_SIZES, buildSrcset, hasResponsiveImages, } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
 const PRIORITY_CARDS = 2;
+const MAX_STAGGER_INDEX = 8;
 export function createCard(item, template, options = {}) {
-    const { query = '', favorites = new Set(), withActions = true, index = Number.POSITIVE_INFINITY } = options;
+    const { query = '', favorites = new Set(), withActions = true, index = Number.POSITIVE_INFINITY, staggerIndex = 0, } = options;
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
     const card = requireElement('.card', HTMLElement, listItem);
@@ -13,6 +14,7 @@ export function createCard(item, template, options = {}) {
     card.dataset.inStock = String(item.inStock);
     card.dataset.category = item.category;
     card.dataset.title = item.title;
+    listItem.style.setProperty('--index', String(Math.min(staggerIndex, MAX_STAGGER_INDEX)));
     const link = requireElement('.card__title-link', HTMLAnchorElement, card);
     link.replaceChildren(...createHighlightedText(item.title, query));
     link.href = buildDetailsUrl(item.id, document.baseURI);

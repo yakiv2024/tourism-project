@@ -21,7 +21,7 @@ export function renderCatalog(
     options: CatalogOptions = {},
 ): number {
     const { query = '', favorites } = options;
-    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index }));
+    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index, staggerIndex: index }));
     list.replaceChildren(...cards);
     return cards.length;
 }

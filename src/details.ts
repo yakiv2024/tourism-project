@@ -191,7 +191,7 @@ export function createRelated(
     }
     const list = document.createElement('ul');
     list.className = 'catalog__list related__list';
-    list.append(...related.map((item) => createCard(item, cardTemplate, { withActions: false })));
+    list.append(...related.map((item, index) => createCard(item, cardTemplate, { withActions: false, staggerIndex: index })));
     return list;
 }
  
