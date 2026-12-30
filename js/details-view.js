@@ -1,5 +1,5 @@
 import { createFailure, createNotFound, renderDetails } from './details.js';
-const SITE_NAME = 'Світ Подорожей';
+import { SITE_NAME, updatePageMeta } from './page-meta.js';
 function showMessage(view, content, title) {
     view.root.replaceChildren(content);
     document.title = `${title} – ${SITE_NAME}`;
@@ -20,7 +20,13 @@ export function renderDetailsState(view, state) {
             return;
         case 'success':
             renderDetails(view.root, state.data, view.template, view.cardTemplate);
-            document.title = `${state.data.item.title} – ${SITE_NAME}`;
+            updatePageMeta({
+                title: `${state.data.item.title} – ${SITE_NAME}`,
+                description: state.data.item.description,
+                path: `details.html?id=${encodeURIComponent(state.data.item.id)}`,
+                image: `images/og/${encodeURIComponent(state.data.item.id)}.jpg`,
+                imageAlt: state.data.item.imageAlt,
+            });
             view.crumb.textContent = state.data.item.title;
             view.toc.hidden = false;
             view.review.hidden = false;
