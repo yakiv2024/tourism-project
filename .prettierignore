@@ -1,0 +1,10 @@
+dist
+coverage
+node_modules
+package-lock.json
+api
+docs
+public
+*.html
+*.txt
+ 

@@ -1,5 +1,5 @@
 import type { DestinationService } from './destination-service.js';
- 
+
 export async function loadMissingTitles(
     service: DestinationService,
     ids: readonly string[],
@@ -13,4 +13,3 @@ export async function loadMissingTitles(
         }
     }
 }
- 

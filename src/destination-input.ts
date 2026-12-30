@@ -1,8 +1,8 @@
 import type { Destination, NewDestination } from './types/destination.js';
 import type { ParsedItem } from './form-data.js';
- 
+
 export const PLACEHOLDER_IMAGE = 'images/placeholder.svg';
- 
+
 export function toNewDestination(item: ParsedItem): NewDestination {
     return {
         title: item.title,
@@ -20,7 +20,7 @@ export function toNewDestination(item: ParsedItem): NewDestination {
         climate: [],
     };
 }
- 
+
 export function toEditedDestination(
     item: ParsedItem,
     original: Destination,
@@ -28,7 +28,8 @@ export function toEditedDestination(
 ): NewDestination {
     const created = toNewDestination(item);
     const originalImageUrl = original.image === '' ? '' : new URL(original.image, baseHref).href;
-    const imageUnchanged = item.image === originalImageUrl || (item.image === null && original.image === '');
+    const imageUnchanged =
+        item.image === originalImageUrl || (item.image === null && original.image === '');
     return {
         ...created,
         bestMonth: created.bestMonths.includes(original.bestMonth)
@@ -39,4 +40,3 @@ export function toEditedDestination(
         climate: original.climate,
     };
 }
- 

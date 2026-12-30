@@ -3,37 +3,30 @@ import { normalize } from './collection.js';
 import { buildCatalogParams } from './catalog-params.js';
 import { HttpError, NetworkError, NotFoundError, ParseError, isAbortError } from './errors.js';
 import { isDestination, isReview, parseList, parseOne, parsePageResponse } from './parse.js';
- 
+
 export type FetchFn = typeof fetch;
- 
+
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
- 
-export function buildUrl(
-    baseUrl: string,
-    path: string,
-    params: Record<string, string> = {},
-): URL {
+
+export function buildUrl(baseUrl: string, path: string, params: Record<string, string> = {}): URL {
     const url = new URL(path, baseUrl);
     for (const [name, value] of Object.entries(params)) {
         url.searchParams.set(name, value);
     }
     return url;
 }
- 
+
 export function buildSearchParams(query: string): Record<string, string> {
     const needle = normalize(query);
     if (needle === '') {
         return {};
     }
     const where = {
-        or: [
-            { title: { contains: needle } },
-            { description: { contains: needle } },
-        ],
+        or: [{ title: { contains: needle } }, { description: { contains: needle } }],
     };
     return { _where: JSON.stringify(where) };
 }
- 
+
 export function createRequestInit(
     method: HttpMethod,
     body?: unknown,
@@ -50,7 +43,7 @@ export function createRequestInit(
         signal,
     };
 }
- 
+
 export async function requestText(
     fetchFn: FetchFn,
     url: URL,
@@ -70,11 +63,8 @@ export async function requestText(
     }
     return response.text();
 }
- 
-export function createHttpService(
-    baseUrl: string,
-    fetchFn: FetchFn = fetch,
-): DestinationService {
+
+export function createHttpService(baseUrl: string, fetchFn: FetchFn = fetch): DestinationService {
     async function getList<T>(
         path: string,
         params: Record<string, string>,
@@ -85,7 +75,7 @@ export function createHttpService(
         const text = await requestText(fetchFn, url, createRequestInit('GET', undefined, signal));
         return parseList(text, isItem);
     }
- 
+
     async function changeDestination(
         method: HttpMethod,
         id: string,
@@ -103,7 +93,7 @@ export function createHttpService(
             throw error;
         }
     }
- 
+
     return {
         getDestinations(signal) {
             return getList('destinations', {}, isDestination, signal);
@@ -133,7 +123,11 @@ export function createHttpService(
         },
         async getPage(query, signal) {
             const url = buildUrl(baseUrl, 'destinations', buildCatalogParams(query));
-            const text = await requestText(fetchFn, url, createRequestInit('GET', undefined, signal));
+            const text = await requestText(
+                fetchFn,
+                url,
+                createRequestInit('GET', undefined, signal),
+            );
             const page = parsePageResponse(text, isDestination);
             if (page === null) {
                 throw new ParseError();
@@ -165,4 +159,3 @@ export function createHttpService(
         },
     };
 }
- 

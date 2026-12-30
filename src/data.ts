@@ -13,7 +13,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/kyoto-960.webp',
         imageSmall: 'images/kyoto-320.webp',
         imageAlt: 'Дерев’яний храм Кійомідзу серед червоних осінніх кленів',
-        description: 'Місто тисячі храмів, де традиційна японська культура гармонійно поєднується з мальовничою природою. У районі Гіон досі можна зустріти справжніх гейш.',
+        description:
+            'Місто тисячі храмів, де традиційна японська культура гармонійно поєднується з мальовничою природою. У районі Гіон досі можна зустріти справжніх гейш.',
         climate: [
             { month: 'Січень', temperature: 5, precipitation: 50 },
             { month: 'Квітень', temperature: 15, precipitation: 120 },
@@ -55,7 +56,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/paris-960.webp',
         imageSmall: 'images/paris-320.webp',
         imageAlt: 'Ейфелева вежа з вечірнім підсвічуванням',
-        description: 'Столиця романтики, мистецтва та моди. Ідеальне місце для прогулянок уздовж Сени й відвідування Лувру.',
+        description:
+            'Столиця романтики, мистецтва та моди. Ідеальне місце для прогулянок уздовж Сени й відвідування Лувру.',
         climate: [
             { month: 'Січень', temperature: 5, precipitation: 50 },
             { month: 'Квітень', temperature: 12, precipitation: 45 },
@@ -76,9 +78,10 @@ export const destinations: readonly Destination[] = [
         image: 'images/bali-960.webp',
         imageSmall: 'images/bali-320.webp',
         imageAlt: 'Зелені рисові тераси на схилі пагорба',
-        description: 'Тропічний рай з прекрасними пляжами, серфінгом та унікальними індуїстськими храмами. Острів поєднує вулкани й рисові тераси Убуду, '
-            + 'кораловий риф для дайвінгу, нічні ринки з місцевою кухнею та церемонії, які щодня відбуваються біля храмів. '
-            + 'Сюди їдуть і за активним відпочинком, і за тишею йога-центрів у джунглях.',
+        description:
+            'Тропічний рай з прекрасними пляжами, серфінгом та унікальними індуїстськими храмами. Острів поєднує вулкани й рисові тераси Убуду, ' +
+            'кораловий риф для дайвінгу, нічні ринки з місцевою кухнею та церемонії, які щодня відбуваються біля храмів. ' +
+            'Сюди їдуть і за активним відпочинком, і за тишею йога-центрів у джунглях.',
         climate: [
             { month: 'Січень', temperature: 27, precipitation: 340 },
             { month: 'Квітень', temperature: 28, precipitation: 90 },
@@ -99,7 +102,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/reykjavik-960.webp',
         imageSmall: 'images/reykjavik-320.webp',
         imageAlt: 'Північне сяйво над водоспадом серед снігу',
-        description: 'Країна льодовиків, вулканів та гейзерів. Ідеально для любителів дикої природи. Наразі частина маршрутів закрита через вулканічну активність.',
+        description:
+            'Країна льодовиків, вулканів та гейзерів. Ідеально для любителів дикої природи. Наразі частина маршрутів закрита через вулканічну активність.',
         climate: [
             { month: 'Січень', temperature: 0, precipitation: 90 },
             { month: 'Квітень', temperature: 3, precipitation: 60 },
@@ -120,7 +124,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/new-york-960.webp',
         imageSmall: 'images/new-york-320.webp',
         imageAlt: 'Хмарочоси Мангеттена на заході сонця',
-        description: 'Мегаполіс, який ніколи не спить. Місто хмарочосів, бродвейських шоу та Центрального парку.',
+        description:
+            'Мегаполіс, який ніколи не спить. Місто хмарочосів, бродвейських шоу та Центрального парку.',
         climate: [
             { month: 'Січень', temperature: 0, precipitation: 90 },
             { month: 'Квітень', temperature: 12, precipitation: 100 },
@@ -162,7 +167,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/san-francisco-960.webp',
         imageSmall: 'images/san-francisco-320.webp',
         imageAlt: 'Червоний міст Золоті Ворота над затокою',
-        description: 'Місто на пагорбах із канатними трамваями, мостом Золоті Ворота й островом Алькатрас.',
+        description:
+            'Місто на пагорбах із канатними трамваями, мостом Золоті Ворота й островом Алькатрас.',
         climate: [
             { month: 'Січень', temperature: 11, precipitation: 110 },
             { month: 'Квітень', temperature: 14, precipitation: 35 },
@@ -183,7 +189,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/jerusalem-960.webp',
         imageSmall: 'images/jerusalem-320.webp',
         imageAlt: 'Стіна Старого міста з кам’яними вежами на заході сонця',
-        description: 'Одне з найдавніших міст світу, святиня трьох релігій. Вузькі вулиці Старого міста, ринки зі спеціями й панорама з Оливкової гори.',
+        description:
+            'Одне з найдавніших міст світу, святиня трьох релігій. Вузькі вулиці Старого міста, ринки зі спеціями й панорама з Оливкової гори.',
         climate: [
             { month: 'Січень', temperature: 9, precipitation: 130 },
             { month: 'Квітень', temperature: 17, precipitation: 25 },
@@ -204,7 +211,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/innsbruck-960.webp',
         imageSmall: 'images/innsbruck-320.webp',
         imageAlt: 'Різнокольорові будинки на березі річки на тлі засніжених Альп',
-        description: 'Альпійське місто з гірськолижними трасами просто за околицею, Золотим дахом і канатною дорогою на хребет Нордкетте.',
+        description:
+            'Альпійське місто з гірськолижними трасами просто за околицею, Золотим дахом і канатною дорогою на хребет Нордкетте.',
         climate: [
             { month: 'Січень', temperature: -2, precipitation: 50 },
             { month: 'Квітень', temperature: 10, precipitation: 60 },
@@ -225,7 +233,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/jihlava-960.webp',
         imageSmall: 'images/jihlava-320.webp',
         imageAlt: 'Площа старого міста з бароковими фасадами',
-        description: 'Тихе місто зі срібною історією, підземними катакомбами й однією з найбільших площ Чехії.',
+        description:
+            'Тихе місто зі срібною історією, підземними катакомбами й однією з найбільших площ Чехії.',
         climate: [
             { month: 'Січень', temperature: -3, precipitation: 35 },
             { month: 'Квітень', temperature: 7, precipitation: 40 },
@@ -246,7 +255,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/gdansk-960.webp',
         imageSmall: 'images/gdansk-320.webp',
         imageAlt: 'Вузькі кольорові кам’яниці вздовж набережної річки Мотлави',
-        description: 'Портове місто на Балтиці з кольоровими кам’яницями, бурштиновими крамницями й пляжами поруч у Сопоті.',
+        description:
+            'Портове місто на Балтиці з кольоровими кам’яницями, бурштиновими крамницями й пляжами поруч у Сопоті.',
         climate: [
             { month: 'Січень', temperature: -1, precipitation: 35 },
             { month: 'Квітень', temperature: 7, precipitation: 30 },
@@ -267,7 +277,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/marrakech-960.webp',
         imageSmall: 'images/marrakech-320.webp',
         imageAlt: 'Ринок серед червоних стін старого міста Марракеш',
-        description: 'Місто з яскравими ринками, червоними стінами медини й тінистими садами посеред пустельного краю.',
+        description:
+            'Місто з яскравими ринками, червоними стінами медини й тінистими садами посеред пустельного краю.',
         climate: [
             { month: 'Січень', temperature: 13, precipitation: 30 },
             { month: 'Квітень', temperature: 21, precipitation: 25 },
@@ -288,7 +299,8 @@ export const destinations: readonly Destination[] = [
         image: 'images/cape-town-960.webp',
         imageSmall: 'images/cape-town-320.webp',
         imageAlt: 'Столова гора над затокою й містом Кейптаун',
-        description: 'Місто між океаном і Столовою горою з пляжами, виноградниками та оглядовими майданчиками.',
+        description:
+            'Місто між океаном і Столовою горою з пляжами, виноградниками та оглядовими майданчиками.',
         climate: [
             { month: 'Січень', temperature: 21, precipitation: 15 },
             { month: 'Квітень', temperature: 18, precipitation: 45 },
@@ -297,4 +309,3 @@ export const destinations: readonly Destination[] = [
         ],
     },
 ];
- 

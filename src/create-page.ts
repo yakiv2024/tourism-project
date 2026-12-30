@@ -11,21 +11,24 @@ import { readDataSource, MUTATION_TIMEOUT_MS } from './config.js';
 import { readMockOptions } from './mock-service.js';
 import { describeSaveError } from './load-state.js';
 import { buildDetailsUrl } from './format.js';
- 
+
 const form = requireElement('#item-form', HTMLFormElement);
 const summary = requireElement('#item-form-summary', HTMLDivElement);
 const status = requireElement('#form-status', HTMLParagraphElement);
- 
+
 const service = createService(
     readDataSource(new URL(window.location.href)),
     readMockOptions(window.location.search),
 );
- 
+
 let known: readonly Destination[] = [];
-service.getDestinations().then((items) => {
-    known = items;
-}, () => undefined);
- 
+service.getDestinations().then(
+    (items) => {
+        known = items;
+    },
+    () => undefined,
+);
+
 async function save(): Promise<void> {
     const parsed = formDataToItem(new FormData(form), 'new');
     if (!parsed.ok) {
@@ -54,7 +57,7 @@ async function save(): Promise<void> {
         }
     }
 }
- 
+
 attachValidation(form, {
     rules: createFormRules(ADMIN_RULES, ADMIN_GROUP_RULES, ADMIN_DEPENDENCIES),
     getContext: () => ({ items: known, currentId: null, today: todayIso() }),
@@ -63,4 +66,3 @@ attachValidation(form, {
         void save();
     },
 });
- 

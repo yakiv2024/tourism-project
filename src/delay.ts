@@ -1,7 +1,13 @@
+function abortReason(signal: AbortSignal): Error {
+    return signal.reason instanceof Error
+        ? signal.reason
+        : new DOMException('Операцію скасовано', 'AbortError');
+}
+
 export function delay(ms: number, signal?: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
         if (signal?.aborted) {
-            reject(signal.reason);
+            reject(abortReason(signal));
             return;
         }
         const timerId = setTimeout(() => {
@@ -10,7 +16,9 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
         }, ms);
         function handleAbort(): void {
             clearTimeout(timerId);
-            reject(signal?.reason);
+            if (signal !== undefined) {
+                reject(abortReason(signal));
+            }
         }
         signal?.addEventListener('abort', handleAbort, { once: true });
     });

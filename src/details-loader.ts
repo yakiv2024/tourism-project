@@ -1,30 +1,33 @@
 import type { Destination } from './types/destination.js';
 import type { Review } from './types/review.js';
 import type { DestinationService } from './destination-service.js';
- 
+
 export const RELATED_LIMIT = 3;
- 
+
 export interface DetailsData {
     item: Destination;
     reviews: readonly Review[] | null;
     related: readonly Destination[];
 }
- 
+
 export function isSimilarBudget(base: number, other: number): boolean {
     return Math.abs(other - base) * 10 <= base * 3;
 }
- 
+
 export function selectRelated(
     item: Destination,
     candidates: readonly Destination[],
 ): readonly Destination[] {
     return candidates
-        .filter((other) => other.id !== item.id
-            && other.category === item.category
-            && isSimilarBudget(item.price, other.price))
+        .filter(
+            (other) =>
+                other.id !== item.id &&
+                other.category === item.category &&
+                isSimilarBudget(item.price, other.price),
+        )
         .slice(0, RELATED_LIMIT);
 }
- 
+
 export async function loadDetails(
     service: DestinationService,
     id: string,
@@ -45,4 +48,3 @@ export async function loadDetails(
         related: selectRelated(item, sameCategory),
     };
 }
- 

@@ -20,12 +20,18 @@ import { hideNotice, showNoticeFromUrl, showNoticeText } from './notice.js';
 import { STORAGE_FAILED_MESSAGE } from './favorites.js';
 import { watchFavorites } from './favorites-sync.js';
 import { getLocalStorage, loadFavorites, loadPlan, saveFavorites, savePlan } from './storage.js';
-import { PLAN_STORAGE_FAILED_MESSAGE, isPlanMove, movePlanItem, removeFromPlan, togglePlan } from './plan.js';
+import {
+    PLAN_STORAGE_FAILED_MESSAGE,
+    isPlanMove,
+    movePlanItem,
+    removeFromPlan,
+    togglePlan,
+} from './plan.js';
 import { watchPlan } from './plan-sync.js';
 import { loadMissingTitles } from './plan-titles.js';
 import { announceMove, announceRemoval, focusAfterMove, renderPlan } from './plan-view.js';
 import type { PlanView } from './plan-view.js';
- 
+
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
 const template = requireElement('#card-template', HTMLTemplateElement);
@@ -47,7 +53,7 @@ const planView: PlanView = {
     status: requireElement('#plan-status', HTMLParagraphElement),
 };
 const planHeading = requireElement('#plan-title', HTMLHeadingElement);
- 
+
 const service = createService(
     readDataSource(new URL(window.location.href)),
     readMockOptions(window.location.search),
@@ -72,12 +78,12 @@ const view: CatalogView = {
     pagination,
     path: window.location.pathname,
 };
- 
+
 showNoticeFromUrl(notice);
- 
+
 let query = readCatalogQuery(new URLSearchParams(window.location.search));
 fillFilterForm(form, query);
- 
+
 async function show(animate: boolean): Promise<void> {
     const page = await loadCatalog(service, view, query, nextSignal(), animate);
     if (page !== null && page.page !== query.page) {
@@ -85,7 +91,7 @@ async function show(animate: boolean): Promise<void> {
         window.history.replaceState(null, '', buildCatalogHref(view.path, query));
     }
 }
- 
+
 function navigate(next: CatalogQuery, mode: 'push' | 'replace'): Promise<void> {
     query = next;
     const href = buildCatalogHref(view.path, next);
@@ -96,39 +102,48 @@ function navigate(next: CatalogQuery, mode: 'push' | 'replace'): Promise<void> {
     }
     return show(true);
 }
- 
+
 const updateFromSearch = debounce(() => {
     void navigate(readQueryFromForm(new FormData(form)), 'replace');
 }, 250);
- 
+
 form.addEventListener('input', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'query') {
         updateFromSearch();
     }
 });
- 
+
 form.addEventListener('change', (event) => {
     const target = event.target;
-    const isFilterControl = target instanceof HTMLInputElement || target instanceof HTMLSelectElement;
+    const isFilterControl =
+        target instanceof HTMLInputElement || target instanceof HTMLSelectElement;
     if (isFilterControl && target.name !== 'query') {
         void navigate(readQueryFromForm(new FormData(form)), 'push');
     }
 });
- 
+
 form.addEventListener('submit', (event) => {
     event.preventDefault();
     void navigate(readQueryFromForm(new FormData(form)), 'push');
 });
- 
+
 form.addEventListener('reset', () => {
     void navigate({ ...DEFAULT_QUERY }, 'push');
 });
- 
-resetButton.addEventListener('click', () => form.reset());
- 
+
+resetButton.addEventListener('click', () => {
+    form.reset();
+});
+
 pagination.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0
-        || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+    if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+    ) {
         return;
     }
     const link = event.target instanceof Element ? event.target.closest('a') : null;
@@ -137,40 +152,44 @@ pagination.addEventListener('click', (event) => {
     }
     event.preventDefault();
     const next = readCatalogQuery(new URL(link.href).searchParams);
-    void navigate(next, 'push').then(() => heading.focus());
+    void navigate(next, 'push').then(() => {
+        heading.focus();
+    });
 });
- 
+
 window.addEventListener('popstate', () => {
     query = readCatalogQuery(new URLSearchParams(window.location.search));
     fillFilterForm(form, query);
     void show(true);
 });
- 
+
 retryButton.addEventListener('click', () => {
     void show(false);
 });
- 
+
 function applyFavorites(next: ReadonlySet<string>): void {
     favorites = next;
     view.favorites = next;
     updateFavoritesCounter(counter, next);
     syncFavoriteButtons(list, next);
 }
- 
+
 function applyPlan(next: readonly string[]): void {
     plan = next;
     view.plan = next;
     syncPlanButtons(list, next);
     renderPlan(planView, next, titles);
 }
- 
+
 function refreshPlan(next: readonly string[]): void {
     plan = next;
     view.plan = next;
     syncPlanButtons(list, next);
-    void loadMissingTitles(service, next, titles).then(() => renderPlan(planView, plan, titles));
+    void loadMissingTitles(service, next, titles).then(() => {
+        renderPlan(planView, plan, titles);
+    });
 }
- 
+
 function persistPlan(next: readonly string[]): void {
     applyPlan(next);
     if (savePlan(storage, next)) {
@@ -179,9 +198,10 @@ function persistPlan(next: readonly string[]): void {
         showNoticeText(notice, PLAN_STORAGE_FAILED_MESSAGE);
     }
 }
- 
+
 planView.list.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('button[data-action]') : null;
+    const button =
+        event.target instanceof Element ? event.target.closest('button[data-action]') : null;
     const item = button?.closest('.plan__item');
     const id = item instanceof HTMLElement ? item.dataset.id : undefined;
     if (!(button instanceof HTMLButtonElement) || id === undefined) {
@@ -193,8 +213,10 @@ planView.list.addEventListener('click', (event) => {
         const index = plan.indexOf(id);
         persistPlan(removeFromPlan(plan, id));
         announceRemoval(planView, title);
-        const next = planView.list.querySelectorAll<HTMLButtonElement>('[data-action="plan-remove"]')[index]
-            ?? planView.list.querySelector<HTMLButtonElement>('[data-action="plan-remove"]');
+        const next =
+            planView.list.querySelectorAll<HTMLButtonElement>('[data-action="plan-remove"]')[
+                index
+            ] ?? planView.list.querySelector<HTMLButtonElement>('[data-action="plan-remove"]');
         (next ?? planHeading).focus();
         return;
     }
@@ -205,28 +227,32 @@ planView.list.addEventListener('click', (event) => {
         focusAfterMove(planView.list, id, move);
     }
 });
- 
-list.addEventListener('click', createCatalogClickHandler(list, {
-    getFavorites: () => favorites,
-    onFavoritesChange: (next) => {
-        applyFavorites(next);
-        if (saveFavorites(storage, next)) {
-            hideNotice(notice);
-        } else {
-            showNoticeText(notice, STORAGE_FAILED_MESSAGE);
-        }
-    },
-    onPlanToggle: (id, title) => {
-        titles.set(id, title);
-        persistPlan(togglePlan(plan, id));
-    },
-    onReset: () => form.reset(),
-}));
- 
+
+list.addEventListener(
+    'click',
+    createCatalogClickHandler(list, {
+        getFavorites: () => favorites,
+        onFavoritesChange: (next) => {
+            applyFavorites(next);
+            if (saveFavorites(storage, next)) {
+                hideNotice(notice);
+            } else {
+                showNoticeText(notice, STORAGE_FAILED_MESSAGE);
+            }
+        },
+        onPlanToggle: (id, title) => {
+            titles.set(id, title);
+            persistPlan(togglePlan(plan, id));
+        },
+        onReset: () => {
+            form.reset();
+        },
+    }),
+);
+
 watchFavorites(applyFavorites);
 watchPlan(refreshPlan);
 refreshPlan(plan);
- 
+
 updateFavoritesCounter(counter, favorites);
 void show(false);
- 

@@ -1,24 +1,28 @@
 import { HttpError, NetworkError, NotFoundError, ParseError, isTimeoutError } from './errors.js';
- 
+
 export type LoadState<T> =
     | { status: 'loading' }
     | { status: 'success'; data: T }
     | { status: 'empty' }
     | { status: 'error'; message: string; canRetry: boolean };
- 
+
 export interface ErrorInfo {
     message: string;
     canRetry: boolean;
 }
- 
+
 export function toListState<T>(items: readonly T[]): LoadState<readonly T[]> {
     return items.length === 0 ? { status: 'empty' } : { status: 'success', data: items };
 }
- 
-export function toErrorState(error: unknown): { status: 'error'; message: string; canRetry: boolean } {
+
+export function toErrorState(error: unknown): {
+    status: 'error';
+    message: string;
+    canRetry: boolean;
+} {
     return { status: 'error', ...describeError(error) };
 }
- 
+
 export function describeError(error: unknown): ErrorInfo {
     if (error instanceof NotFoundError) {
         return { message: 'Позицію не знайдено', canRetry: false };
@@ -37,7 +41,7 @@ export function describeError(error: unknown): ErrorInfo {
     }
     return { message: 'Не вдалося завантажити дані.', canRetry: true };
 }
- 
+
 export function describeSaveError(error: unknown): string {
     if (error instanceof NotFoundError) {
         return 'Напрямок уже не існує. Можливо, його видалили в іншій вкладці.';
@@ -56,4 +60,3 @@ export function describeSaveError(error: unknown): string {
     }
     return 'Не вдалося зберегти зміни.';
 }
- 

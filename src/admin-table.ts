@@ -1,22 +1,27 @@
 import type { Destination } from './types/destination.js';
 import { requireElement } from './dom.js';
 import { createService } from './create-service.js';
-import { readDataSource, REQUEST_TIMEOUT_MS, RETRY_ATTEMPTS, RETRY_BASE_DELAY_MS } from './config.js';
+import {
+    readDataSource,
+    REQUEST_TIMEOUT_MS,
+    RETRY_ATTEMPTS,
+    RETRY_BASE_DELAY_MS,
+} from './config.js';
 import { readMockOptions } from './mock-service.js';
 import { describeError } from './load-state.js';
 import { retry } from './retry.js';
 import { formatAvailability, formatCategory, formatResultsCount } from './format.js';
- 
+
 const rows = requireElement('#admin-rows', HTMLTableSectionElement);
 const tableWrapper = requireElement('.table-wrapper', HTMLDivElement);
 const status = requireElement('#admin-status', HTMLParagraphElement);
 const retryButton = requireElement('#admin-retry', HTMLButtonElement);
- 
+
 const service = createService(
     readDataSource(new URL(window.location.href)),
     readMockOptions(window.location.search),
 );
- 
+
 function createLink(href: string, text: string, title: string): HTMLAnchorElement {
     const link = document.createElement('a');
     link.href = href;
@@ -28,7 +33,7 @@ function createLink(href: string, text: string, title: string): HTMLAnchorElemen
     link.append(hidden);
     return link;
 }
- 
+
 function createRow(item: Destination): HTMLTableRowElement {
     const row = document.createElement('tr');
     const title = document.createElement('th');
@@ -56,7 +61,7 @@ function createRow(item: Destination): HTMLTableRowElement {
     row.append(title, category, price, availability, actions);
     return row;
 }
- 
+
 async function load(): Promise<void> {
     tableWrapper.setAttribute('aria-busy', 'true');
     retryButton.hidden = true;
@@ -78,10 +83,9 @@ async function load(): Promise<void> {
         tableWrapper.removeAttribute('aria-busy');
     }
 }
- 
+
 retryButton.addEventListener('click', () => {
     void load();
 });
- 
+
 void load();
- 

@@ -1,5 +1,5 @@
 import type { Page } from './types/catalog-query.js';
- 
+
 export function paginate<T>(items: readonly T[], page: number, perPage: number): Page<T> {
     const pages = Math.max(1, Math.ceil(items.length / perPage));
     const current = Math.min(Math.max(1, page), pages);
@@ -11,7 +11,7 @@ export function paginate<T>(items: readonly T[], page: number, perPage: number):
         total: items.length,
     };
 }
- 
+
 export interface PageEnvelope<T> {
     first: number;
     prev: number | null;
@@ -21,7 +21,7 @@ export interface PageEnvelope<T> {
     items: number;
     data: readonly T[];
 }
- 
+
 export function toPageEnvelope<T>(page: Page<T>): PageEnvelope<T> {
     return {
         first: 1,
@@ -33,4 +33,3 @@ export function toPageEnvelope<T>(page: Page<T>): PageEnvelope<T> {
         data: page.data,
     };
 }
- 

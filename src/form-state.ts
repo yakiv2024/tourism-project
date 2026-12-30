@@ -8,4 +8,3 @@ export function setPending(form: HTMLFormElement, pending: boolean): void {
         form.removeAttribute('aria-busy');
     }
 }
- 

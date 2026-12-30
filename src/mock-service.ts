@@ -10,7 +10,7 @@ import { delay } from './delay.js';
 import { HttpError, NotFoundError, ParseError } from './errors.js';
 import { isDestination, isReview, parseList, parseOne, parsePageResponse } from './parse.js';
 import { parseOptionalNumber } from './form-values.js';
- 
+
 export interface MockOptions {
     minDelayMs: number;
     maxDelayMs: number;
@@ -18,7 +18,7 @@ export interface MockOptions {
     random: () => number;
     createId: () => string;
 }
- 
+
 export const DEFAULT_MOCK_OPTIONS: MockOptions = {
     minDelayMs: 300,
     maxDelayMs: 1200,
@@ -26,16 +26,16 @@ export const DEFAULT_MOCK_OPTIONS: MockOptions = {
     random: Math.random,
     createId: () => crypto.randomUUID(),
 };
- 
+
 export interface MockSource {
     destinations: readonly Destination[];
     reviews: readonly Review[];
 }
- 
+
 export const DEFAULT_SOURCE: MockSource = { destinations, reviews };
- 
+
 const MAX_DEBUG_DELAY_MS = 60000;
- 
+
 export function readMockOptions(search: string): MockOptions {
     const params = new URLSearchParams(search);
     const delayMs = parseOptionalNumber(params.get('delay') ?? '');
@@ -50,34 +50,30 @@ export function readMockOptions(search: string): MockOptions {
     }
     return options;
 }
- 
+
 function pickDelay(options: MockOptions): number {
     return options.minDelayMs + options.random() * (options.maxDelayMs - options.minDelayMs);
 }
- 
+
 async function settle(options: MockOptions, signal?: AbortSignal): Promise<void> {
     await delay(pickDelay(options), signal);
     if (options.random() < options.failureRate) {
         throw new HttpError(503, 'mock');
     }
 }
- 
-async function respond(
-    body: unknown,
-    options: MockOptions,
-    signal?: AbortSignal,
-): Promise<string> {
+
+async function respond(body: unknown, options: MockOptions, signal?: AbortSignal): Promise<string> {
     await settle(options, signal);
     return JSON.stringify(body);
 }
- 
+
 export function createMockService(
     options: MockOptions = DEFAULT_MOCK_OPTIONS,
     source: MockSource = DEFAULT_SOURCE,
 ): DestinationService {
     let items: readonly Destination[] = [...source.destinations];
     let reviewList: readonly Review[] = [...source.reviews];
- 
+
     function requireDestination(id: string): Destination {
         const found = findById(items, id);
         if (found === undefined) {
@@ -85,7 +81,7 @@ export function createMockService(
         }
         return found;
     }
- 
+
     return {
         async getDestinations(signal) {
             return parseList(await respond(items, options, signal), isDestination);
@@ -151,4 +147,3 @@ export function createMockService(
         },
     };
 }
- 

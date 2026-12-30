@@ -4,11 +4,11 @@ import { REVIEW_DEPENDENCIES, REVIEW_GROUP_RULES, REVIEW_RULES } from './validat
 import { createFormRules } from './form-validation.js';
 import { attachValidation } from './form-timing.js';
 import { formDataToReview } from './form-data.js';
- 
+
 const form = requireElement('#review-form', HTMLFormElement);
 const summary = requireElement('#review-form-summary', HTMLDivElement);
 const status = requireElement('#review-status', HTMLParagraphElement);
- 
+
 attachValidation(form, {
     rules: createFormRules(REVIEW_RULES, REVIEW_GROUP_RULES, REVIEW_DEPENDENCIES),
     // правила відгуку не звертаються до каталогу, тому items порожній
@@ -21,4 +21,3 @@ attachValidation(form, {
         form.reset();
     },
 });
- 

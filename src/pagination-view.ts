@@ -1,6 +1,6 @@
 import type { CatalogQuery } from './types/catalog-query.js';
 import { buildCatalogHref } from './catalog-query.js';
- 
+
 function createLink(
     path: string,
     query: CatalogQuery,
@@ -18,7 +18,7 @@ function createLink(
     item.append(link);
     return item;
 }
- 
+
 function createCurrent(page: number): HTMLLIElement {
     const item = document.createElement('li');
     item.className = 'pagination__item';
@@ -30,7 +30,7 @@ function createCurrent(page: number): HTMLLIElement {
     item.append(current);
     return item;
 }
- 
+
 export function renderPagination(
     nav: HTMLElement,
     query: CatalogQuery,
@@ -60,4 +60,3 @@ export function renderPagination(
     nav.replaceChildren(list);
     nav.hidden = false;
 }
- 

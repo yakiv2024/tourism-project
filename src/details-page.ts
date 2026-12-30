@@ -1,6 +1,11 @@
 import { requireElement } from './dom.js';
 import { loadDetails } from './details-loader.js';
-import { readDataSource, DETAILS_TIMEOUT_MS, RETRY_ATTEMPTS, RETRY_BASE_DELAY_MS } from './config.js';
+import {
+    readDataSource,
+    DETAILS_TIMEOUT_MS,
+    RETRY_ATTEMPTS,
+    RETRY_BASE_DELAY_MS,
+} from './config.js';
 import { NotFoundError } from './errors.js';
 import { readMockOptions } from './mock-service.js';
 import { createService } from './create-service.js';
@@ -10,12 +15,12 @@ import { readItemId } from './form-values.js';
 import { showNoticeFromUrl } from './notice.js';
 import { renderDetailsState, setDetailsLoadingStatus } from './details-view.js';
 import type { DetailsView } from './details-view.js';
- 
+
 const service = createService(
     readDataSource(new URL(window.location.href)),
     readMockOptions(window.location.search),
 );
- 
+
 const view: DetailsView = {
     root: requireElement('#details-root', HTMLDivElement),
     template: requireElement('#details-template', HTMLTemplateElement),
@@ -26,10 +31,10 @@ const view: DetailsView = {
     status: requireElement('#details-status', HTMLParagraphElement),
     onRetry: () => {
         showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
-void showPage();
+        void showPage();
     },
 };
- 
+
 async function showPage(): Promise<void> {
     const id = readItemId(window.location.search);
     if (id === null) {
@@ -55,7 +60,6 @@ async function showPage(): Promise<void> {
         }
     }
 }
- 
+
 showNoticeFromUrl(requireElement('#notice', HTMLParagraphElement));
 void showPage();
- 

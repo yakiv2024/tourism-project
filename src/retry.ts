@@ -1,13 +1,13 @@
 import { delay } from './delay.js';
 import { HttpError, NetworkError, isTimeoutError } from './errors.js';
- 
+
 export interface RetryOptions {
     attempts: number;
     baseDelayMs: number;
     signal?: AbortSignal;
     random?: () => number;
 }
- 
+
 export function isRetryable(error: unknown, signal?: AbortSignal): boolean {
     if (signal?.aborted) {
         return false;
@@ -20,7 +20,7 @@ export function isRetryable(error: unknown, signal?: AbortSignal): boolean {
     }
     return isTimeoutError(error);
 }
- 
+
 export function backoffDelay(
     attempt: number,
     baseDelayMs: number,
@@ -29,7 +29,7 @@ export function backoffDelay(
     const exponential = baseDelayMs * 2 ** (attempt - 1);
     return Math.round(exponential / 2 + random() * (exponential / 2));
 }
- 
+
 export async function retry<T>(
     operation: (attempt: number) => Promise<T>,
     options: RetryOptions,
@@ -46,4 +46,3 @@ export async function retry<T>(
         }
     }
 }
- 

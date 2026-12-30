@@ -21,7 +21,7 @@ import { readMockOptions } from './mock-service.js';
 import { describeError, describeSaveError } from './load-state.js';
 import { retry } from './retry.js';
 import { buildDetailsUrl } from './format.js';
- 
+
 const form = requireElement('#edit-form', HTMLFormElement);
 const summary = requireElement('#item-form-summary', HTMLDivElement);
 const intro = requireElement('.admin-edit__intro', HTMLParagraphElement);
@@ -33,27 +33,29 @@ const retryButton = requireElement('#edit-retry', HTMLButtonElement);
 const deleteButton = requireElement('#delete-button', HTMLButtonElement);
 const dialog = requireElement('#delete-dialog', HTMLDialogElement);
 const dialogText = requireElement('#delete-text', HTMLParagraphElement);
- 
+
 const service = createService(
     readDataSource(new URL(window.location.href)),
     readMockOptions(window.location.search),
 );
- 
+
 let original: Destination | null = null;
 let known: readonly Destination[] = [];
- 
+
 function showNotFound(): void {
-    form.replaceWith(createNotFoundMessage(
-        'Напрямку з такою адресою немає в каталозі. Оберіть напрямок у таблиці адміністрування.',
-        'admin.html',
-        'Повернутися до адміністрування',
-    ));
+    form.replaceWith(
+        createNotFoundMessage(
+            'Напрямку з такою адресою немає в каталозі. Оберіть напрямок у таблиці адміністрування.',
+            'admin.html',
+            'Повернутися до адміністрування',
+        ),
+    );
     errorBox.hidden = true;
     intro.textContent = 'Немає даних для редагування.';
     crumb.textContent = 'Позицію не знайдено';
     document.title = 'Позицію не знайдено – Світ Подорожей';
 }
- 
+
 function showItem(item: Destination): void {
     original = item;
     fillForm(form, item, document.baseURI);
@@ -63,7 +65,7 @@ function showItem(item: Destination): void {
     errorBox.hidden = true;
     form.hidden = false;
 }
- 
+
 async function load(id: string): Promise<void> {
     errorBox.hidden = true;
     intro.textContent = 'Завантаження даних напрямку…';
@@ -73,9 +75,12 @@ async function load(id: string): Promise<void> {
             { attempts: RETRY_ATTEMPTS, baseDelayMs: RETRY_BASE_DELAY_MS },
         );
         showItem(item);
-        service.getDestinations().then((items) => {
-            known = items;
-        }, () => undefined);
+        service.getDestinations().then(
+            (items) => {
+                known = items;
+            },
+            () => undefined,
+        );
     } catch (error) {
         if (error instanceof NotFoundError) {
             showNotFound();
@@ -89,13 +94,16 @@ async function load(id: string): Promise<void> {
         console.error(error);
     }
 }
- 
+
 function redirect(path: string, notice: string, id: string | null): void {
-    const target = new URL(id === null ? path : buildDetailsUrl(id, document.baseURI), document.baseURI);
+    const target = new URL(
+        id === null ? path : buildDetailsUrl(id, document.baseURI),
+        document.baseURI,
+    );
     target.searchParams.set('notice', notice);
     window.location.assign(target);
 }
- 
+
 async function run(
     pendingText: string,
     action: (item: Destination, signal: AbortSignal) => Promise<void>,
@@ -118,7 +126,7 @@ async function run(
         }
     }
 }
- 
+
 async function save(item: Destination): Promise<void> {
     const parsed = formDataToItem(new FormData(form), item.id);
     if (!parsed.ok) {
@@ -136,21 +144,21 @@ async function save(item: Destination): Promise<void> {
         redirect('details.html', 'updated', current.id);
     });
 }
- 
+
 async function remove(): Promise<void> {
     await run('Видалення…', async (current, signal) => {
         await service.deleteDestination(current.id, signal);
         redirect('index.html', 'deleted', null);
     });
 }
- 
+
 const id = readItemId(window.location.search);
- 
+
 if (id === null) {
     showNotFound();
 } else {
     void load(id);
- 
+
     attachValidation(form, {
         rules: createFormRules(ADMIN_RULES, ADMIN_GROUP_RULES, ADMIN_DEPENDENCIES),
         getContext: () => ({ items: known, currentId: original?.id ?? null, today: todayIso() }),
@@ -166,11 +174,11 @@ if (id === null) {
             }
         },
     });
- 
+
     retryButton.addEventListener('click', () => {
         void load(id);
     });
- 
+
     deleteButton.addEventListener('click', () => {
         if (original === null) {
             return;
@@ -179,11 +187,10 @@ if (id === null) {
         dialog.returnValue = '';
         dialog.showModal();
     });
- 
+
     dialog.addEventListener('close', () => {
         if (dialog.returnValue === 'confirm') {
             void remove();
         }
     });
 }
- 

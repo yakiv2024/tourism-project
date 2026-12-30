@@ -21,7 +21,7 @@ import {
 } from './format.js';
 import { setTransitionName } from './motion.js';
 import { setupClimateFilter } from './climate-highlight.js';
- 
+
 function createSpecRow(term: string, value: string | Node): HTMLDivElement {
     const row = document.createElement('div');
     row.className = 'specs__row';
@@ -34,7 +34,7 @@ function createSpecRow(term: string, value: string | Node): HTMLDivElement {
     row.append(dt, dd);
     return row;
 }
- 
+
 function createPrice(price: number): HTMLDataElement {
     const element = document.createElement('data');
     element.className = 'specs__price';
@@ -42,14 +42,14 @@ function createPrice(price: number): HTMLDataElement {
     element.textContent = formatPrice(price);
     return element;
 }
- 
+
 function createDate(addedAt: string): HTMLTimeElement {
     const element = document.createElement('time');
     element.dateTime = addedAt;
     element.textContent = formatDate(addedAt);
     return element;
 }
- 
+
 function createClimateRow(entry: ClimateRow): HTMLTableRowElement {
     const row = document.createElement('tr');
     const month = document.createElement('th');
@@ -64,15 +64,15 @@ function createClimateRow(entry: ClimateRow): HTMLTableRowElement {
     row.append(month, temperature, precipitation);
     return row;
 }
- 
+
 export function createDetails(item: Destination, template: HTMLTemplateElement): HTMLElement {
     const fragment = document.importNode(template.content, true);
     const article = requireElement('.destination', HTMLElement, fragment);
     article.dataset.id = item.id;
     article.dataset.inStock = String(item.inStock);
- 
+
     requireElement('.destination__title', HTMLHeadingElement, article).textContent = item.title;
- 
+
     const image = requireElement('.destination__image', HTMLImageElement, article);
     if (hasResponsiveImages(item.id, item.image)) {
         const wide = requireElement('.destination__source-wide', HTMLSourceElement, article);
@@ -92,7 +92,7 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
     image.alt = item.imageAlt;
     setTransitionName(image, item.id);
     requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
- 
+
     requireElement('.specs', HTMLDListElement, article).append(
         createSpecRow('Регіон', formatCategory(item.category)),
         createSpecRow('Денний бюджет', createPrice(item.price)),
@@ -101,24 +101,27 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
         createSpecRow('Код напрямку', item.itemCode ?? '–'),
         createSpecRow('Додано до каталогу', createDate(item.addedAt)),
     );
- 
-    requireElement('.destination__description', HTMLParagraphElement, article).textContent = item.description;
-    requireElement('.data-table caption', HTMLTableCaptionElement, article)
-        .textContent = `Клімат за сезонами: ${item.title}`;
-    requireElement('.data-table tbody', HTMLTableSectionElement, article)
-        .append(...item.climate.map(createClimateRow));
+
+    requireElement('.destination__description', HTMLParagraphElement, article).textContent =
+        item.description;
+    requireElement('.data-table caption', HTMLTableCaptionElement, article).textContent =
+        `Клімат за сезонами: ${item.title}`;
+    requireElement('.data-table tbody', HTMLTableSectionElement, article).append(
+        ...item.climate.map(createClimateRow),
+    );
     setupClimateFilter(article, item);
- 
+
     return article;
 }
- 
+
 export function createNotFound(): HTMLElement {
     const section = document.createElement('section');
     section.className = 'not-found';
     const title = document.createElement('h1');
     title.textContent = 'Позицію не знайдено';
     const text = document.createElement('p');
-    text.textContent = 'Такого напрямку немає в каталозі. Перевірте адресу або поверніться до каталогу.';
+    text.textContent =
+        'Такого напрямку немає в каталозі. Перевірте адресу або поверніться до каталогу.';
     const back = document.createElement('p');
     const link = document.createElement('a');
     link.href = 'index.html';
@@ -128,7 +131,7 @@ export function createNotFound(): HTMLElement {
     section.append(title, text, back);
     return section;
 }
- 
+
 export function createFailure(message: string, onRetry?: () => void): HTMLElement {
     const section = document.createElement('section');
     section.className = 'not-found not-found--failure';
@@ -155,7 +158,7 @@ export function createFailure(message: string, onRetry?: () => void): HTMLElemen
     section.append(title, text, actions);
     return section;
 }
- 
+
 function createReviewItem(review: Review): HTMLLIElement {
     const item = document.createElement('li');
     item.className = 'traveler-reviews__item';
@@ -170,12 +173,13 @@ function createReviewItem(review: Review): HTMLLIElement {
     item.append(author, text, date);
     return item;
 }
- 
+
 export function createReviews(reviews: readonly Review[] | null): HTMLElement {
     if (reviews === null || reviews.length === 0) {
         const message = document.createElement('p');
         message.className = 'traveler-reviews__message';
-        message.textContent = reviews === null ? 'Відгуки тимчасово недоступні' : 'Відгуків поки немає';
+        message.textContent =
+            reviews === null ? 'Відгуки тимчасово недоступні' : 'Відгуків поки немає';
         return message;
     }
     const list = document.createElement('ul');
@@ -183,7 +187,7 @@ export function createReviews(reviews: readonly Review[] | null): HTMLElement {
     list.append(...reviews.map(createReviewItem));
     return list;
 }
- 
+
 export function createRelated(
     related: readonly Destination[],
     cardTemplate: HTMLTemplateElement,
@@ -195,10 +199,14 @@ export function createRelated(
     }
     const list = document.createElement('ul');
     list.className = 'catalog__list related__list';
-    list.append(...related.map((item, index) => createCard(item, cardTemplate, { withActions: false, staggerIndex: index })));
+    list.append(
+        ...related.map((item, index) =>
+            createCard(item, cardTemplate, { withActions: false, staggerIndex: index }),
+        ),
+    );
     return list;
 }
- 
+
 export function renderDetails(
     root: HTMLElement,
     data: DetailsData,
@@ -206,10 +214,11 @@ export function renderDetails(
     cardTemplate: HTMLTemplateElement,
 ): void {
     const article = createDetails(data.item, template);
-    requireElement('.traveler-reviews__content', HTMLDivElement, article)
-        .replaceChildren(createReviews(data.reviews));
-    requireElement('.related__content', HTMLDivElement, article)
-        .replaceChildren(createRelated(data.related, cardTemplate));
+    requireElement('.traveler-reviews__content', HTMLDivElement, article).replaceChildren(
+        createReviews(data.reviews),
+    );
+    requireElement('.related__content', HTMLDivElement, article).replaceChildren(
+        createRelated(data.related, cardTemplate),
+    );
     root.replaceChildren(article);
 }
- 

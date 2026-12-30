@@ -1,31 +1,35 @@
 import { requireElement } from './dom.js';
 import { formatFavoritesCount } from './format.js';
 import { toggleFavorite } from './favorites.js';
- 
+
 // Дії в картках: перелік, тип-об'єднання, функція-перевірка і вичерпний switch.
 export const CARD_ACTIONS = ['favorite', 'plan', 'toggle-description', 'reset-filters'] as const;
- 
+
 export type CardAction = (typeof CARD_ACTIONS)[number];
- 
+
 // dataset.action має тип string | undefined, тому значення перевіряється перед використанням
 export function isCardAction(value: string | undefined): value is CardAction {
     return CARD_ACTIONS.some((action) => action === value);
 }
- 
+
 export interface CatalogHandlers {
     getFavorites: () => ReadonlySet<string>;
     onFavoritesChange: (favorites: ReadonlySet<string>) => void;
     onPlanToggle: (id: string, title: string) => void;
     onReset: () => void;
 }
- 
+
 // картка кнопки; порожній стан каталогу картки не має, тому результат може бути null
 function findCard(button: HTMLButtonElement): HTMLElement | null {
     const card = button.closest('.card');
     return card instanceof HTMLElement ? card : null;
 }
- 
-function pressFavorite(button: HTMLButtonElement, card: HTMLElement, handlers: CatalogHandlers): void {
+
+function pressFavorite(
+    button: HTMLButtonElement,
+    card: HTMLElement,
+    handlers: CatalogHandlers,
+): void {
     const id = card.dataset.id;
     if (id === undefined) {
         return;
@@ -34,7 +38,7 @@ function pressFavorite(button: HTMLButtonElement, card: HTMLElement, handlers: C
     button.setAttribute('aria-pressed', String(next.has(id)));
     handlers.onFavoritesChange(next);
 }
- 
+
 function toggleDescription(button: HTMLButtonElement, card: HTMLElement): void {
     const description = requireElement('.card__description', HTMLParagraphElement, card);
     const expanded = button.getAttribute('aria-expanded') === 'true';
@@ -44,11 +48,11 @@ function toggleDescription(button: HTMLButtonElement, card: HTMLElement): void {
     button.setAttribute('aria-label', `${text}: ${card.dataset.title ?? ''}`);
     description.hidden = expanded;
 }
- 
+
 export function updateFavoritesCounter(counter: HTMLElement, favorites: ReadonlySet<string>): void {
     counter.textContent = formatFavoritesCount(favorites.size);
 }
- 
+
 export function syncFavoriteButtons(list: HTMLElement, favorites: ReadonlySet<string>): void {
     for (const card of list.querySelectorAll<HTMLElement>('.card[data-id]')) {
         const id = card.dataset.id;
@@ -58,7 +62,7 @@ export function syncFavoriteButtons(list: HTMLElement, favorites: ReadonlySet<st
         }
     }
 }
- 
+
 export function syncPlanButtons(list: HTMLElement, plan: readonly string[]): void {
     for (const card of list.querySelectorAll<HTMLElement>('.card[data-id]')) {
         const id = card.dataset.id;
@@ -68,7 +72,7 @@ export function syncPlanButtons(list: HTMLElement, plan: readonly string[]): voi
         }
     }
 }
- 
+
 function runAction(action: CardAction, button: HTMLButtonElement, handlers: CatalogHandlers): void {
     switch (action) {
         case 'favorite': {
@@ -102,7 +106,7 @@ function runAction(action: CardAction, button: HTMLButtonElement, handlers: Cata
         }
     }
 }
- 
+
 // один обробник на весь список, дію беремо з data-action
 // список передається параметром, а не береться з event.currentTarget: тип відомий точно
 // вибране зберігається в наборі id, тому не губиться після фільтрації
@@ -123,11 +127,12 @@ export function handleCatalogClick(
         runAction(action, button, handlers);
     }
 }
- 
+
 export function createCatalogClickHandler(
     list: HTMLElement,
     handlers: CatalogHandlers,
 ): (event: MouseEvent) => void {
-    return (event) => handleCatalogClick(event, list, handlers);
+    return (event) => {
+        handleCatalogClick(event, list, handlers);
+    };
 }
- 

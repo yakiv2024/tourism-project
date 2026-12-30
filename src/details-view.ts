@@ -3,11 +3,10 @@ import type { LoadState } from './load-state.js';
 import { createFailure, createNotFound, renderDetails } from './details.js';
 import { SITE_NAME, updatePageMeta } from './page-meta.js';
 import { updateJsonLd } from './structured-data.js';
- 
+
 export type DetailsState =
-    | Exclude<LoadState<DetailsData>, { status: 'empty' }>
-    | { status: 'not-found' };
- 
+    Exclude<LoadState<DetailsData>, { status: 'empty' }> | { status: 'not-found' };
+
 export interface DetailsView {
     root: HTMLElement;
     template: HTMLTemplateElement;
@@ -18,7 +17,7 @@ export interface DetailsView {
     status: HTMLElement;
     onRetry: () => void;
 }
- 
+
 function showMessage(view: DetailsView, content: HTMLElement, title: string): void {
     view.root.replaceChildren(content);
     document.title = `${title} – ${SITE_NAME}`;
@@ -26,13 +25,16 @@ function showMessage(view: DetailsView, content: HTMLElement, title: string): vo
     view.toc.hidden = true;
     view.review.hidden = true;
 }
- 
-export function setDetailsLoadingStatus(view: DetailsView, attempt: number, attempts: number): void {
-    view.status.textContent = attempt > 1
-        ? `Повторна спроба ${attempt} з ${attempts}…`
-        : 'Завантаження…';
+
+export function setDetailsLoadingStatus(
+    view: DetailsView,
+    attempt: number,
+    attempts: number,
+): void {
+    view.status.textContent =
+        attempt > 1 ? `Повторна спроба ${attempt} з ${attempts}…` : 'Завантаження…';
 }
- 
+
 export function renderDetailsState(view: DetailsView, state: DetailsState): void {
     switch (state.status) {
         case 'loading':
@@ -71,4 +73,3 @@ export function renderDetailsState(view: DetailsView, state: DetailsState): void
     view.status.textContent = '';
     view.root.removeAttribute('aria-busy');
 }
- 

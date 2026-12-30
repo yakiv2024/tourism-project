@@ -10,7 +10,7 @@ import type { LoadState } from './load-state.js';
 import { toErrorState } from './load-state.js';
 import { retry } from './retry.js';
 import { updateWithTransition } from './motion.js';
- 
+
 export async function loadCatalog(
     service: DestinationService,
     view: CatalogView,
@@ -18,7 +18,8 @@ export async function loadCatalog(
     signal: AbortSignal,
     animate = false,
 ): Promise<Page<Destination> | null> {
-    const hasCards = view.list.querySelector('.catalog__item:not(.catalog__item--skeleton)') !== null;
+    const hasCards =
+        view.list.querySelector('.catalog__item:not(.catalog__item--skeleton)') !== null;
     if (animate && hasCards) {
         view.list.setAttribute('aria-busy', 'true');
         view.status.textContent = 'Завантаження…';
@@ -34,11 +35,12 @@ export async function loadCatalog(
             { attempts: RETRY_ATTEMPTS, baseDelayMs: RETRY_BASE_DELAY_MS, signal },
         );
         signal.throwIfAborted();
-        const state: LoadState<Page<Destination>> = page.total === 0
-            ? { status: 'empty' }
-            : { status: 'success', data: page };
+        const state: LoadState<Page<Destination>> =
+            page.total === 0 ? { status: 'empty' } : { status: 'success', data: page };
         const finalQuery = { ...query, page: page.page };
-        const render = (): void => renderCatalogState(view, state, finalQuery);
+        const render = (): void => {
+            renderCatalogState(view, state, finalQuery);
+        };
         if (animate) {
             await updateWithTransition(render);
         } else {
@@ -54,4 +56,3 @@ export async function loadCatalog(
         return null;
     }
 }
- 

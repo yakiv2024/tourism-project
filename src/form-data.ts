@@ -3,25 +3,18 @@ import type { Destination, Month } from './types/destination.js';
 import { requireElement, requireElements } from './dom.js';
 import { requireField } from './form-fields.js';
 import { isCategory, isMonth } from './guards.js';
-import {
-    normalizeSpaces,
-    parseOptionalNumber,
-    readAllText,
-    readText,
-} from './form-values.js';
- 
+import { normalizeSpaces, parseOptionalNumber, readAllText, readText } from './form-values.js';
+
 // Фото в формі може бути порожнім, тоді в моделі лишається null,
 // а заміну на заглушку виконує код, що показує картку.
 export type ParsedItem = Omit<Destination, 'image' | 'imageSmall'> & {
     image: string | null;
     imageSmall: string | null;
 };
- 
+
 // Розрізнюване об'єднання: у гілці помилки є назва поля, у гілці успіху – об'єкт.
-export type ParseResult =
-    | { ok: true; item: ParsedItem }
-    | { ok: false; field: keyof ParsedItem };
- 
+export type ParseResult = { ok: true; item: ParsedItem } | { ok: false; field: keyof ParsedItem };
+
 export interface ReviewData {
     authorName: string | null;
     email: string;
@@ -34,15 +27,16 @@ export interface ReviewData {
     comment: string;
     consent: boolean;
 }
- 
+
 // текст біля поля, якщо значення не вдалося розібрати (розмітку могли змінити)
-export const PARSE_ERROR_MESSAGE = 'Не вдалося розібрати значення поля. Перевірте його й спробуйте ще раз';
- 
+export const PARSE_ERROR_MESSAGE =
+    'Не вдалося розібрати значення поля. Перевірте його й спробуйте ще раз';
+
 function textOrNull(data: FormData, name: string): string | null {
     const text = normalizeSpaces(readText(data, name));
     return text === '' ? null : text;
 }
- 
+
 // кожне значення групи прапорців перетворюється на число й перевіряється;
 // одне неприпустиме значення робить усю групу неприпустимою
 export function readMonths(data: FormData): readonly Month[] | null {
@@ -56,7 +50,7 @@ export function readMonths(data: FormData): readonly Month[] | null {
     }
     return months;
 }
- 
+
 // FormData → об'єкт за словником моделі docs/model.md
 export function formDataToItem(data: FormData, id: string): ParseResult {
     const category = readText(data, 'category');
@@ -92,7 +86,7 @@ export function formDataToItem(data: FormData, id: string): ParseResult {
         },
     };
 }
- 
+
 export function formDataToReview(data: FormData): ReviewData {
     return {
         authorName: textOrNull(data, 'authorName'),
@@ -107,7 +101,7 @@ export function formDataToReview(data: FormData): ReviewData {
         consent: data.has('consent'),
     };
 }
- 
+
 // встановлює властивості полів, а не атрибути
 // відносний шлях до фото перетворюється на повну адресу, бо поле має type="url"
 export function fillForm(form: HTMLFormElement, item: Destination, baseHref: string): void {
@@ -125,4 +119,3 @@ export function fillForm(form: HTMLFormElement, item: Destination, baseHref: str
         box.checked = item.bestMonths.some((month) => String(month) === box.value);
     }
 }
- 

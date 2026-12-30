@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { htmlPartials } from './html-partials.js';
- 
+
 export default defineConfig({
     base: './',
     plugins: [htmlPartials(resolve(import.meta.dirname, 'partials'))],
@@ -21,4 +21,3 @@ export default defineConfig({
         environment: 'jsdom',
     },
 });
- 
