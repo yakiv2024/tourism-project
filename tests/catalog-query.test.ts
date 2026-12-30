@@ -7,7 +7,7 @@ import {
     writeCatalogQuery,
 } from '../src/catalog-query.js';
 import { DEFAULT_QUERY } from '../src/types/catalog-query.js';
- 
+
 describe('parsePage', () => {
     it.each([
         { value: '3', expected: 3 },
@@ -21,7 +21,7 @@ describe('parsePage', () => {
         expect(parsePage(value)).toBe(expected);
     });
 });
- 
+
 describe('readCatalogQuery', () => {
     it('читає всі параметри', () => {
         const params = new URLSearchParams('query=рим&category=europe&sort=price-desc&page=2');
@@ -32,39 +32,39 @@ describe('readCatalogQuery', () => {
             page: 2,
         });
     });
- 
+
     it('підставляє значення за замовчуванням для неправильних параметрів', () => {
         const params = new URLSearchParams('category=moon&sort=random&page=-1');
         expect(readCatalogQuery(params)).toEqual(DEFAULT_QUERY);
     });
- 
+
     it('обмежує довжину запиту 80 символами', () => {
         const params = new URLSearchParams({ query: 'а'.repeat(200) });
         expect(readCatalogQuery(params).query).toHaveLength(80);
     });
- 
+
     it('приймає параметр q з форми пошуку в шапці', () => {
         expect(readCatalogQuery(new URLSearchParams('q=Кіото')).query).toBe('Кіото');
     });
 });
- 
+
 describe('запис запиту в адресу', () => {
     it('не записує значення за замовчуванням', () => {
         expect(writeCatalogQuery(DEFAULT_QUERY)).toBe('');
     });
- 
+
     it('записує лише змінені параметри', () => {
         const query = { ...DEFAULT_QUERY, category: 'asia' as const, page: 3 };
         expect(writeCatalogQuery(query)).toBe('category=asia&page=3');
     });
- 
+
     it('buildCatalogHref додає рядок запиту тільки за потреби', () => {
         expect(buildCatalogHref('index.html', DEFAULT_QUERY)).toBe('index.html');
         expect(buildCatalogHref('index.html', { ...DEFAULT_QUERY, sort: 'price-asc' })).toBe(
             'index.html?sort=price-asc',
         );
     });
- 
+
     it('запис і читання взаємно обернені', () => {
         const query = {
             query: 'місто',
@@ -76,12 +76,12 @@ describe('запис запиту в адресу', () => {
         expect(restored).toEqual(query);
     });
 });
- 
+
 describe('параметри запиту до сервера', () => {
     it('buildWhere повертає null без фільтрів', () => {
         expect(buildWhere(DEFAULT_QUERY)).toBeNull();
     });
- 
+
     it('buildWhere поєднує регіон і текстовий пошук', () => {
         const where = buildWhere({ ...DEFAULT_QUERY, category: 'asia', query: '  Храм ' });
         const parsed: unknown = JSON.parse(where ?? 'null');
@@ -90,7 +90,7 @@ describe('параметри запиту до сервера', () => {
             or: [{ title: { contains: 'храм' } }, { description: { contains: 'храм' } }],
         });
     });
- 
+
     it('buildCatalogParams містить сортування й розмір сторінки', () => {
         expect(buildCatalogParams({ ...DEFAULT_QUERY, sort: 'price-desc', page: 2 })).toEqual({
             _sort: '-price',
@@ -99,4 +99,3 @@ describe('параметри запиту до сервера', () => {
         });
     });
 });
- 

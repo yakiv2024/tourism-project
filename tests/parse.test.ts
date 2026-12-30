@@ -10,7 +10,7 @@ import {
     parsePageResponse,
 } from '../src/parse.js';
 import { makeDestination } from './fixtures.js';
- 
+
 describe('isRecord', () => {
     it.each([
         { value: {}, expected: true },
@@ -23,16 +23,16 @@ describe('isRecord', () => {
         expect(isRecord(value)).toBe(expected);
     });
 });
- 
+
 describe('isDestination', () => {
     it('приймає повний напрямок', () => {
         expect(isDestination(makeDestination())).toBe(true);
     });
- 
+
     it('приймає itemCode зі значенням null', () => {
         expect(isDestination(makeDestination({ itemCode: null }))).toBe(true);
     });
- 
+
     it.each([
         { name: 'невідомий регіон', patch: { category: 'moon' } },
         { name: 'ціна не число', patch: { price: '100' } },
@@ -44,13 +44,13 @@ describe('isDestination', () => {
     ])('відхиляє: $name', ({ patch }) => {
         expect(isDestination({ ...makeDestination(), ...patch })).toBe(false);
     });
- 
+
     it('відхиляє значення, що не є об’єктом', () => {
         expect(isDestination(null)).toBe(false);
         expect(isDestination('rome')).toBe(false);
     });
 });
- 
+
 describe('isReview і isClimateRow', () => {
     const review = {
         id: 'r1',
@@ -60,39 +60,39 @@ describe('isReview і isClimateRow', () => {
         text: 'Чудова поїздка',
         date: '2026-05-01',
     };
- 
+
     it('isReview приймає правильний відгук і відхиляє оцінку 6', () => {
         expect(isReview(review)).toBe(true);
         expect(isReview({ ...review, rating: 6 })).toBe(false);
     });
- 
+
     it('isClimateRow перевіряє типи полів', () => {
         expect(isClimateRow({ month: 'Січень', temperature: -3, precipitation: 40 })).toBe(true);
         expect(isClimateRow({ month: 'Січень', temperature: '-3', precipitation: 40 })).toBe(false);
     });
 });
- 
+
 describe('parseList і parseOne', () => {
     it('parseList залишає лише правильні елементи', () => {
         const json = JSON.stringify([makeDestination({ id: 'a' }), { id: 'broken' }, 5]);
         const result = parseList(json, isDestination);
         expect(result.map((item) => item.id)).toEqual(['a']);
     });
- 
+
     it('parseList повертає порожній масив, коли відповідь не масив', () => {
         expect(parseList('{"data": []}', isDestination)).toEqual([]);
     });
- 
+
     it('parseList кидає ParseError для неправильного JSON', () => {
         expect(() => parseList('{broken', isDestination)).toThrow(ParseError);
     });
- 
+
     it('parseOne повертає null, коли вигляд не підходить', () => {
         expect(parseOne('{"id": 1}', isDestination)).toBeNull();
         expect(parseOne(JSON.stringify(makeDestination()), isDestination)?.id).toBe('test');
     });
 });
- 
+
 describe('parsePageResponse', () => {
     const body = (patch: Record<string, unknown> = {}): string =>
         JSON.stringify({
@@ -105,7 +105,7 @@ describe('parsePageResponse', () => {
             items: 13,
             ...patch,
         });
- 
+
     it('перетворює відповідь json-server на сторінку', () => {
         const page = parsePageResponse(body(), isDestination);
         expect(page?.page).toBe(1);
@@ -113,11 +113,11 @@ describe('parsePageResponse', () => {
         expect(page?.total).toBe(13);
         expect(page?.data.map((item) => item.id)).toEqual(['a']);
     });
- 
+
     it('виводить номер сторінки з поля prev', () => {
         expect(parsePageResponse(body({ prev: 2 }), isDestination)?.page).toBe(3);
     });
- 
+
     it.each([
         { name: 'data не масив', patch: { data: 'x' } },
         { name: 'pages від’ємне', patch: { pages: -1 } },
@@ -126,9 +126,8 @@ describe('parsePageResponse', () => {
     ])('повертає null: $name', ({ patch }) => {
         expect(parsePageResponse(body(patch), isDestination)).toBeNull();
     });
- 
+
     it('повертає null для масиву замість об’єкта', () => {
         expect(parsePageResponse('[]', isDestination)).toBeNull();
     });
 });
- 

@@ -1,5 +1,5 @@
 import type { Destination, NewDestination } from '../src/types/destination.js';
- 
+
 export function makeNewDestination(overrides: Partial<NewDestination> = {}): NewDestination {
     return {
         title: 'Тестове місто',
@@ -18,11 +18,11 @@ export function makeNewDestination(overrides: Partial<NewDestination> = {}): New
         ...overrides,
     };
 }
- 
+
 export function makeDestination(overrides: Partial<Destination> = {}): Destination {
     return { ...makeNewDestination(), id: 'test', ...overrides };
 }
- 
+
 export function makeCatalog(): readonly Destination[] {
     return [
         makeDestination({
@@ -61,4 +61,3 @@ export function makeCatalog(): readonly Destination[] {
         }),
     ];
 }
- 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isCategory, isCategoryFilter, isMonth, isRating, isSortKey } from '../src/guards.js';
- 
+
 describe('охоронці типів', () => {
     it.each([
         { value: 'europe', expected: true },
@@ -11,7 +11,7 @@ describe('охоронці типів', () => {
     ])('isCategory(«$value») → $expected', ({ value, expected }) => {
         expect(isCategory(value)).toBe(expected);
     });
- 
+
     it.each([
         { value: 'all', expected: true },
         { value: 'asia', expected: true },
@@ -19,7 +19,7 @@ describe('охоронці типів', () => {
     ])('isCategoryFilter(«$value») → $expected', ({ value, expected }) => {
         expect(isCategoryFilter(value)).toBe(expected);
     });
- 
+
     it.each([
         { value: 'price-asc', expected: true },
         { value: 'date-desc', expected: true },
@@ -27,7 +27,7 @@ describe('охоронці типів', () => {
     ])('isSortKey(«$value») → $expected', ({ value, expected }) => {
         expect(isSortKey(value)).toBe(expected);
     });
- 
+
     it.each([
         { value: 1, expected: true },
         { value: 12, expected: true },
@@ -37,7 +37,7 @@ describe('охоронці типів', () => {
     ])('isMonth($value) → $expected', ({ value, expected }) => {
         expect(isMonth(value)).toBe(expected);
     });
- 
+
     it.each([
         { value: 1, expected: true },
         { value: 5, expected: true },
@@ -46,4 +46,3 @@ describe('охоронці типів', () => {
         expect(isRating(value)).toBe(expected);
     });
 });
- 

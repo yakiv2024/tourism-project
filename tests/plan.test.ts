@@ -10,24 +10,24 @@ import {
     togglePlan,
 } from '../src/plan.js';
 import { PLAN_KEY } from '../src/storage.js';
- 
+
 describe('зміни плану', () => {
     it('addToPlan додає в кінець і не дублює', () => {
         expect(addToPlan(['a'], 'b')).toEqual(['a', 'b']);
         expect(addToPlan(['a', 'b'], 'a')).toEqual(['a', 'b']);
     });
- 
+
     it('removeFromPlan прибирає елемент і зберігає порядок решти', () => {
         expect(removeFromPlan(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
         expect(removeFromPlan(['a'], 'x')).toEqual(['a']);
     });
- 
+
     it('togglePlan додає й прибирає по черзі', () => {
         const added = togglePlan([], 'a');
         expect(added).toEqual(['a']);
         expect(togglePlan(added, 'a')).toEqual([]);
     });
- 
+
     it('не змінює вхідний масив', () => {
         const plan = ['a', 'b'];
         addToPlan(plan, 'c');
@@ -36,7 +36,7 @@ describe('зміни плану', () => {
         expect(plan).toEqual(['a', 'b']);
     });
 });
- 
+
 describe('movePlanItem', () => {
     it.each([
         { id: 'b', move: 'up' as const, expected: ['b', 'a', 'c'] },
@@ -48,7 +48,7 @@ describe('movePlanItem', () => {
         expect(movePlanItem(['a', 'b', 'c'], id, move)).toEqual(expected);
     });
 });
- 
+
 describe('допоміжні функції плану', () => {
     it.each([
         { value: 'up', expected: true },
@@ -58,7 +58,7 @@ describe('допоміжні функції плану', () => {
     ])('isPlanMove($value)', ({ value, expected }) => {
         expect(isPlanMove(value)).toBe(expected);
     });
- 
+
     it.each([
         { key: null, expected: true },
         { key: PLAN_KEY, expected: true },
@@ -66,10 +66,9 @@ describe('допоміжні функції плану', () => {
     ])('isPlanChange($key)', ({ key, expected }) => {
         expect(isPlanChange(key)).toBe(expected);
     });
- 
+
     it('describePlanMove і describePlanRemoval складають оголошення', () => {
         expect(describePlanMove('Рим', 2, 5)).toBe('«Рим»: позиція 2 з 5');
         expect(describePlanRemoval('Рим')).toBe('«Рим» прибрано з плану поїздок');
     });
 });
- 

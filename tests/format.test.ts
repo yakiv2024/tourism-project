@@ -9,7 +9,7 @@ import {
     formatResultsCount,
     pluralize,
 } from '../src/format.js';
- 
+
 describe('pluralize', () => {
     it.each([
         { count: 0, expected: 'напрямків' },
@@ -27,7 +27,7 @@ describe('pluralize', () => {
         expect(pluralize(count, DESTINATION_FORMS)).toBe(expected);
     });
 });
- 
+
 describe('підписи лічильників', () => {
     it.each([
         { count: 0, expected: 'У вибраному 0 напрямків' },
@@ -36,13 +36,13 @@ describe('підписи лічильників', () => {
     ])('formatFavoritesCount($count)', ({ count, expected }) => {
         expect(formatFavoritesCount(count)).toBe(expected);
     });
- 
+
     it('formatResultsCount підставляє правильну форму слова', () => {
         expect(formatResultsCount(1)).toBe('Знайдено 1 напрямок');
         expect(formatResultsCount(7)).toBe('Знайдено 7 напрямків');
     });
 });
- 
+
 describe('назви', () => {
     it.each([
         { category: 'europe' as const, expected: 'Європа' },
@@ -52,18 +52,18 @@ describe('назви', () => {
     ])('formatCategory($category)', ({ category, expected }) => {
         expect(formatCategory(category)).toBe(expected);
     });
- 
+
     it('formatMonth дає назву місяця з великої літери', () => {
         expect(formatMonth(4)).toBe('Квітень');
         expect(formatMonth(12)).toBe('Грудень');
     });
- 
+
     it('formatAvailability розрізняє два стани', () => {
         expect(formatAvailability(true)).toBe('Відкрито для туристів');
         expect(formatAvailability(false)).toBe('Тимчасово недоступно');
     });
 });
- 
+
 describe('buildDetailsUrl', () => {
     it('кодує ідентифікатор у параметрах', () => {
         expect(buildDetailsUrl('new york', 'https://example.com/site/index.html')).toBe(
@@ -71,4 +71,3 @@ describe('buildDetailsUrl', () => {
         );
     });
 });
- 

@@ -12,7 +12,7 @@ import {
 } from '../src/validators.js';
 import type { ValidationContext } from '../src/types/validation.js';
 import { makeCatalog } from './fixtures.js';
- 
+
 function makeContext(overrides: Partial<ValidationContext> = {}): ValidationContext {
     return {
         items: makeCatalog(),
@@ -22,10 +22,10 @@ function makeContext(overrides: Partial<ValidationContext> = {}): ValidationCont
         ...overrides,
     };
 }
- 
+
 describe('minTrimmedLength', () => {
     const rule = minTrimmedLength(3);
- 
+
     it.each([
         { value: '', valid: true },
         { value: 'ab', valid: false },
@@ -36,7 +36,7 @@ describe('minTrimmedLength', () => {
         expect(rule(value, makeContext()) === '').toBe(valid);
     });
 });
- 
+
 describe('requiredTrimmed', () => {
     it('повертає повідомлення для порожнього й пробільного рядка', () => {
         const rule = requiredTrimmed('Обов’язкове поле');
@@ -45,7 +45,7 @@ describe('requiredTrimmed', () => {
         expect(rule('текст', makeContext())).toBe('');
     });
 });
- 
+
 describe('validateTitleUnique', () => {
     it.each([
         { value: 'рим', currentId: null, duplicate: true },
@@ -61,7 +61,7 @@ describe('validateTitleUnique', () => {
         },
     );
 });
- 
+
 describe('правила дат і чисел', () => {
     it.each([
         { value: '2026-06-15', valid: true },
@@ -70,7 +70,7 @@ describe('правила дат і чисел', () => {
     ])('validateNotInFuture: $value', ({ value, valid }) => {
         expect(validateNotInFuture(value, makeContext()) === '').toBe(valid);
     });
- 
+
     it.each([
         { value: '2026-06-16', valid: true },
         { value: '2026-06-15', valid: false },
@@ -78,7 +78,7 @@ describe('правила дат і чисел', () => {
     ])('validateFutureDate: $value', ({ value, valid }) => {
         expect(validateFutureDate(value, makeContext()) === '').toBe(valid);
     });
- 
+
     it.each([
         { value: '10', valid: true },
         { value: '0', valid: false },
@@ -88,7 +88,7 @@ describe('правила дат і чисел', () => {
         expect(validatePositive(value, makeContext()) === '').toBe(valid);
     });
 });
- 
+
 describe('залежні правила', () => {
     it('validateCodeForOpen вимагає код лише для відкритого напрямку', () => {
         const open = makeContext({ values: { inStock: true } });
@@ -97,7 +97,7 @@ describe('залежні правила', () => {
         expect(validateCodeForOpen('JP-001', open)).toBe('');
         expect(validateCodeForOpen('', closed)).toBe('');
     });
- 
+
     it.each([
         { start: '2026-07-01', end: '2026-07-10', valid: true },
         { start: '2026-07-10', end: '2026-07-10', valid: false },
@@ -107,11 +107,10 @@ describe('залежні правила', () => {
         const context = makeContext({ values: { tripStart: start } });
         expect(validateAfterStart(end, context) === '').toBe(valid);
     });
- 
+
     it('validateAtLeastOne вимагає хоча б одне значення', () => {
         const rule = validateAtLeastOne('Оберіть місяць');
         expect(rule([], makeContext())).toBe('Оберіть місяць');
         expect(rule(['4'], makeContext())).toBe('');
     });
 });
- 
