@@ -2,6 +2,7 @@ import type { DetailsData } from './details-loader.js';
 import type { LoadState } from './load-state.js';
 import { createFailure, createNotFound, renderDetails } from './details.js';
 import { SITE_NAME, updatePageMeta } from './page-meta.js';
+import { updateJsonLd } from './structured-data.js';
  
 export type DetailsState =
     | Exclude<LoadState<DetailsData>, { status: 'empty' }>
@@ -47,6 +48,7 @@ export function renderDetailsState(view: DetailsView, state: DetailsState): void
                 image: `images/og/${encodeURIComponent(state.data.item.id)}.jpg`,
                 imageAlt: state.data.item.imageAlt,
             });
+            updateJsonLd(state.data.item);
             view.crumb.textContent = state.data.item.title;
             view.toc.hidden = false;
             view.review.hidden = false;

@@ -1,5 +1,6 @@
 import { createFailure, createNotFound, renderDetails } from './details.js';
 import { SITE_NAME, updatePageMeta } from './page-meta.js';
+import { updateJsonLd } from './structured-data.js';
 function showMessage(view, content, title) {
     view.root.replaceChildren(content);
     document.title = `${title} – ${SITE_NAME}`;
@@ -27,6 +28,7 @@ export function renderDetailsState(view, state) {
                 image: `images/og/${encodeURIComponent(state.data.item.id)}.jpg`,
                 imageAlt: state.data.item.imageAlt,
             });
+            updateJsonLd(state.data.item);
             view.crumb.textContent = state.data.item.title;
             view.toc.hidden = false;
             view.review.hidden = false;
