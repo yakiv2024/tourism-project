@@ -15,6 +15,7 @@ export interface CatalogView {
     status: HTMLElement;
     statsList: HTMLElement;
     favorites: ReadonlySet<string>;
+    plan: readonly string[];
     empty: HTMLElement;
     emptyText: HTMLElement;
     error: HTMLElement;
@@ -74,6 +75,7 @@ export function renderCatalogState(
             renderCatalog(view.list, visible, view.template, {
                 query: filter.query,
                 favorites: view.favorites,
+                plan: view.plan,
             });
             renderStats(view.statsList, calculateStats(visible), countByCategory(visible));
             renderPagination(view.pagination, { ...filter, page: state.data.page }, state.data.pages, view.path);

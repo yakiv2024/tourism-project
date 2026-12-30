@@ -1,7 +1,7 @@
 import { requireElement } from './dom.js';
 import { formatFavoritesCount } from './format.js';
 import { toggleFavorite } from './favorites.js';
-export const CARD_ACTIONS = ['favorite', 'toggle-description', 'reset-filters'];
+export const CARD_ACTIONS = ['favorite', 'plan', 'toggle-description', 'reset-filters'];
 export function isCardAction(value) {
     return CARD_ACTIONS.some((action) => action === value);
 }
@@ -39,12 +39,29 @@ export function syncFavoriteButtons(list, favorites) {
         }
     }
 }
+export function syncPlanButtons(list, plan) {
+    for (const card of list.querySelectorAll('.card[data-id]')) {
+        const id = card.dataset.id;
+        const button = card.querySelector('[data-action="plan"]');
+        if (id !== undefined && button !== null) {
+            button.setAttribute('aria-pressed', String(plan.includes(id)));
+        }
+    }
+}
 function runAction(action, button, handlers) {
     switch (action) {
         case 'favorite': {
             const card = findCard(button);
             if (card !== null) {
                 pressFavorite(button, card, handlers);
+            }
+            break;
+        }
+        case 'plan': {
+            const card = findCard(button);
+            const id = card?.dataset.id;
+            if (card !== null && id !== undefined) {
+                handlers.onPlanToggle(id, card.dataset.title ?? id);
             }
             break;
         }

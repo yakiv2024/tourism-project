@@ -1,6 +1,6 @@
 import { DEFAULT_QUERY } from './types/catalog-query.js';
 import { requireElement } from './dom.js';
-import { createCatalogClickHandler, syncFavoriteButtons, updateFavoritesCounter } from './actions.js';
+import { createCatalogClickHandler, syncFavoriteButtons, syncPlanButtons, updateFavoritesCounter, } from './actions.js';
 import { buildCatalogHref, readCatalogQuery } from './catalog-query.js';
 import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { debounce } from './debounce.js';
@@ -12,7 +12,11 @@ import { loadCatalog } from './catalog-loader.js';
 import { hideNotice, showNoticeFromUrl, showNoticeText } from './notice.js';
 import { STORAGE_FAILED_MESSAGE } from './favorites.js';
 import { watchFavorites } from './favorites-sync.js';
-import { getLocalStorage, loadFavorites, saveFavorites } from './storage.js';
+import { getLocalStorage, loadFavorites, loadPlan, saveFavorites, savePlan } from './storage.js';
+import { PLAN_STORAGE_FAILED_MESSAGE, isPlanMove, movePlanItem, removeFromPlan, togglePlan } from './plan.js';
+import { watchPlan } from './plan-sync.js';
+import { loadMissingTitles } from './plan-titles.js';
+import { announceMove, announceRemoval, focusAfterMove, renderPlan } from './plan-view.js';
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
 const template = requireElement('#card-template', HTMLTemplateElement);
@@ -28,16 +32,25 @@ const retryButton = requireElement('#catalog-retry', HTMLButtonElement);
 const notice = requireElement('#notice', HTMLParagraphElement);
 const pagination = requireElement('#pagination', HTMLElement);
 const heading = requireElement('#catalog-title', HTMLHeadingElement);
+const planView = {
+    list: requireElement('#plan-list', HTMLOListElement),
+    empty: requireElement('#plan-empty', HTMLParagraphElement),
+    status: requireElement('#plan-status', HTMLParagraphElement),
+};
+const planHeading = requireElement('#plan-title', HTMLHeadingElement);
 const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
 const nextSignal = createLatestRequest();
 const storage = getLocalStorage();
 let favorites = loadFavorites(storage);
+let plan = loadPlan(storage);
+const titles = new Map();
 const view = {
     list,
     template,
     status,
     statsList,
     favorites,
+    plan,
     empty,
     emptyText,
     error,
@@ -117,6 +130,52 @@ function applyFavorites(next) {
     updateFavoritesCounter(counter, next);
     syncFavoriteButtons(list, next);
 }
+function applyPlan(next) {
+    plan = next;
+    view.plan = next;
+    syncPlanButtons(list, next);
+    renderPlan(planView, next, titles);
+}
+function refreshPlan(next) {
+    plan = next;
+    view.plan = next;
+    syncPlanButtons(list, next);
+    void loadMissingTitles(service, next, titles).then(() => renderPlan(planView, plan, titles));
+}
+function persistPlan(next) {
+    applyPlan(next);
+    if (savePlan(storage, next)) {
+        hideNotice(notice);
+    }
+    else {
+        showNoticeText(notice, PLAN_STORAGE_FAILED_MESSAGE);
+    }
+}
+planView.list.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-action]') : null;
+    const item = button?.closest('.plan__item');
+    const id = item instanceof HTMLElement ? item.dataset.id : undefined;
+    if (!(button instanceof HTMLButtonElement) || id === undefined) {
+        return;
+    }
+    const title = titles.get(id) ?? id;
+    const action = button.dataset.action ?? '';
+    if (action === 'plan-remove') {
+        const index = plan.indexOf(id);
+        persistPlan(removeFromPlan(plan, id));
+        announceRemoval(planView, title);
+        const next = planView.list.querySelectorAll('[data-action="plan-remove"]')[index]
+            ?? planView.list.querySelector('[data-action="plan-remove"]');
+        (next ?? planHeading).focus();
+        return;
+    }
+    const move = action.replace('plan-', '');
+    if (isPlanMove(move)) {
+        persistPlan(movePlanItem(plan, id, move));
+        announceMove(planView, title, plan, id);
+        focusAfterMove(planView.list, id, move);
+    }
+});
 list.addEventListener('click', createCatalogClickHandler(list, {
     getFavorites: () => favorites,
     onFavoritesChange: (next) => {
@@ -128,9 +187,15 @@ list.addEventListener('click', createCatalogClickHandler(list, {
             showNoticeText(notice, STORAGE_FAILED_MESSAGE);
         }
     },
+    onPlanToggle: (id, title) => {
+        titles.set(id, title);
+        persistPlan(togglePlan(plan, id));
+    },
     onReset: () => form.reset(),
 }));
 watchFavorites(applyFavorites);
+watchPlan(refreshPlan);
+refreshPlan(plan);
 updateFavoritesCounter(counter, favorites);
 void show(false);
 //# sourceMappingURL=main.js.map

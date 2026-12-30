@@ -21,6 +21,7 @@ import { setTransitionName } from './motion.js';
 export interface CardOptions {
     query?: string;
     favorites?: ReadonlySet<string>;
+    plan?: readonly string[];
     withActions?: boolean;
     index?: number;
     staggerIndex?: number;
@@ -37,6 +38,7 @@ export function createCard(
     const {
         query = '',
         favorites = new Set<string>(),
+        plan = [],
         withActions = true,
         index = Number.POSITIVE_INFINITY,
         staggerIndex = 0,
@@ -91,6 +93,10 @@ export function createCard(
     const favorite = requireElement('[data-action="favorite"]', HTMLButtonElement, card);
     favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
     favorite.setAttribute('aria-label', `У вибране: ${item.title}`);
+ 
+    const planButton = requireElement('[data-action="plan"]', HTMLButtonElement, card);
+    planButton.setAttribute('aria-pressed', String(plan.includes(item.id)));
+    planButton.setAttribute('aria-label', `У план поїздок: ${item.title}`);
  
     const toggle = requireElement('[data-action="toggle-description"]', HTMLButtonElement, card);
     toggle.setAttribute('aria-controls', descriptionId);

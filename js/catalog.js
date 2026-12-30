@@ -7,8 +7,8 @@ export function describeNoResults(query, categoryLabel) {
         : `За запитом «${trimmed}» ${where} нічого не знайдено.`;
 }
 export function renderCatalog(list, items, template, options = {}) {
-    const { query = '', favorites } = options;
-    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index, staggerIndex: index }));
+    const { query = '', favorites, plan } = options;
+    const cards = items.map((item, index) => createCard(item, template, { query, favorites, plan, index, staggerIndex: index }));
     list.replaceChildren(...cards);
     return cards.length;
 }

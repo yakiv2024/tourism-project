@@ -4,6 +4,7 @@ import { createCard } from './card.js';
 export interface CatalogOptions {
     query?: string;
     favorites?: ReadonlySet<string>;
+    plan?: readonly string[];
 }
  
 export function describeNoResults(query: string, categoryLabel: string | null): string {
@@ -20,8 +21,8 @@ export function renderCatalog(
     template: HTMLTemplateElement,
     options: CatalogOptions = {},
 ): number {
-    const { query = '', favorites } = options;
-    const cards = items.map((item, index) => createCard(item, template, { query, favorites, index, staggerIndex: index }));
+    const { query = '', favorites, plan } = options;
+    const cards = items.map((item, index) => createCard(item, template, { query, favorites, plan, index, staggerIndex: index }));
     list.replaceChildren(...cards);
     return cards.length;
 }

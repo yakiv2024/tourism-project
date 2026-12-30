@@ -3,7 +3,7 @@ import { formatFavoritesCount } from './format.js';
 import { toggleFavorite } from './favorites.js';
  
 // Дії в картках: перелік, тип-об'єднання, функція-перевірка і вичерпний switch.
-export const CARD_ACTIONS = ['favorite', 'toggle-description', 'reset-filters'] as const;
+export const CARD_ACTIONS = ['favorite', 'plan', 'toggle-description', 'reset-filters'] as const;
  
 export type CardAction = (typeof CARD_ACTIONS)[number];
  
@@ -15,6 +15,7 @@ export function isCardAction(value: string | undefined): value is CardAction {
 export interface CatalogHandlers {
     getFavorites: () => ReadonlySet<string>;
     onFavoritesChange: (favorites: ReadonlySet<string>) => void;
+    onPlanToggle: (id: string, title: string) => void;
     onReset: () => void;
 }
  
@@ -58,12 +59,30 @@ export function syncFavoriteButtons(list: HTMLElement, favorites: ReadonlySet<st
     }
 }
  
+export function syncPlanButtons(list: HTMLElement, plan: readonly string[]): void {
+    for (const card of list.querySelectorAll<HTMLElement>('.card[data-id]')) {
+        const id = card.dataset.id;
+        const button = card.querySelector('[data-action="plan"]');
+        if (id !== undefined && button !== null) {
+            button.setAttribute('aria-pressed', String(plan.includes(id)));
+        }
+    }
+}
+ 
 function runAction(action: CardAction, button: HTMLButtonElement, handlers: CatalogHandlers): void {
     switch (action) {
         case 'favorite': {
             const card = findCard(button);
             if (card !== null) {
                 pressFavorite(button, card, handlers);
+            }
+            break;
+        }
+        case 'plan': {
+            const card = findCard(button);
+            const id = card?.dataset.id;
+            if (card !== null && id !== undefined) {
+                handlers.onPlanToggle(id, card.dataset.title ?? id);
             }
             break;
         }

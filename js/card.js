@@ -6,7 +6,7 @@ import { setTransitionName } from './motion.js';
 const PRIORITY_CARDS = 2;
 const MAX_STAGGER_INDEX = 8;
 export function createCard(item, template, options = {}) {
-    const { query = '', favorites = new Set(), withActions = true, index = Number.POSITIVE_INFINITY, staggerIndex = 0, } = options;
+    const { query = '', favorites = new Set(), plan = [], withActions = true, index = Number.POSITIVE_INFINITY, staggerIndex = 0, } = options;
     const fragment = document.importNode(template.content, true);
     const listItem = requireElement('.catalog__item', HTMLLIElement, fragment);
     const card = requireElement('.card', HTMLElement, listItem);
@@ -49,6 +49,9 @@ export function createCard(item, template, options = {}) {
     const favorite = requireElement('[data-action="favorite"]', HTMLButtonElement, card);
     favorite.setAttribute('aria-pressed', String(favorites.has(item.id)));
     favorite.setAttribute('aria-label', `У вибране: ${item.title}`);
+    const planButton = requireElement('[data-action="plan"]', HTMLButtonElement, card);
+    planButton.setAttribute('aria-pressed', String(plan.includes(item.id)));
+    planButton.setAttribute('aria-label', `У план поїздок: ${item.title}`);
     const toggle = requireElement('[data-action="toggle-description"]', HTMLButtonElement, card);
     toggle.setAttribute('aria-controls', descriptionId);
     toggle.setAttribute('aria-label', `Показати опис: ${item.title}`);

@@ -2631,3 +2631,60 @@
     }
 }
  
+ 
+@layer components {
+    .plan {
+        margin-block: var(--space-l);
+    }
+ 
+    .plan__title {
+        margin-block-end: var(--space-s);
+    }
+ 
+    .plan__empty {
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+ 
+    .plan__list {
+        display: grid;
+        gap: var(--space-s);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: plan;
+    }
+ 
+    .plan__item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-s);
+        padding: var(--space-s) var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-s);
+        background: var(--color-surface);
+        counter-increment: plan;
+    }
+ 
+    .plan__name {
+        font-weight: 600;
+    }
+ 
+    .plan__name::before {
+        content: counter(plan) ". ";
+    }
+ 
+    .plan__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+    }
+ 
+    .plan__button {
+        padding: var(--space-xs) var(--space-s);
+        font-size: 0.85rem;
+    }
+}
+ 

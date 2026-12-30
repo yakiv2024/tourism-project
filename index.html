@@ -226,6 +226,13 @@
                 <dl class="stats__list"></dl>
             </section>
  
+            <section id="plan" class="plan" aria-labelledby="plan-title">
+                <h2 id="plan-title" class="plan__title" tabindex="-1">План поїздок</h2>
+                <p id="plan-empty" class="plan__empty">У плані поки немає напрямків. Натисніть «У план» у картці, щоб додати.</p>
+                <ol id="plan-list" class="plan__list" aria-labelledby="plan-title" hidden></ol>
+                <p id="plan-status" class="visually-hidden" role="status"></p>
+            </section>
+ 
             <p id="notice" class="notice" role="status" hidden></p>
  
             <p id="results-status" class="catalog__status" role="status" aria-live="polite">Завантаження…</p>
@@ -278,6 +285,7 @@
                                 <p class="card__budget">Денний бюджет: <data class="card__price" value="0"></data></p>
                                 <p class="card__actions">
                                     <button type="button" class="card__action card__action--favorite" data-action="favorite" aria-pressed="false">У вибране</button>
+                                    <button type="button" class="card__action" data-action="plan" aria-pressed="false">У план</button>
                                     <button type="button" class="card__action" data-action="toggle-description" aria-expanded="false">Показати опис</button>
                                 </p>
                                 <p class="card__date">Додано <time datetime="2026-01-01"></time></p>
