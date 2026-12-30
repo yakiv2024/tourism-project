@@ -6,7 +6,7 @@
   "description": "Каталог туристичних напрямків «Світ Подорожей»",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",

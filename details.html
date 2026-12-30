@@ -22,6 +22,7 @@
     <meta name="twitter:title" content="Напрямок – Світ Подорожей">
     <meta name="twitter:description" content="Детальна інформація про туристичний напрямок: опис, бюджет, характеристики, клімат і відгуки туристів.">
     <meta name="twitter:image" content="https://yakiv2024.github.io/tourism-project/images/og/catalog.jpg">
+    <!-- include: theme-script.html -->
     <link rel="stylesheet" href="/src/styles/main.css">
     <script>
         (() => {
@@ -48,41 +49,7 @@
 <body>
     <a href="#main-content" class="skip-link">Перейти до основного вмісту</a>
  
-    <header class="site-header">
-        <p class="site-header__brand">
-            <a href="index.html" class="site-header__logo">
-                <img src="images/logo.svg" width="40" height="40" alt="">
-                Світ Подорожей
-            </a>
-        </p>
-        <button type="button" class="site-header__menu-button button button--secondary" popovertarget="site-nav">Меню</button>
- 
-        <nav id="site-nav" class="site-nav" popover aria-label="Основна навігація">
-            <ul class="site-nav__list">
-                <li>
-                    <a href="index.html" class="site-nav__link">Каталог</a>
-                </li>
-                <li>
-                    <a href="about.html" class="site-nav__link">Про проєкт</a>
-                </li>
-            </ul>
-        </nav>
- 
-        <search class="site-search">
-            <form action="index.html" method="get" role="search" class="site-search__form">
-                <label for="search" class="site-search__label">Пошук напрямку</label>
-                <input
-                    id="search"
-                    name="q"
-                    type="search"
-                    class="site-search__input"
-                    placeholder="Пошук країни чи міста..."
-                    maxlength="80"
-                >
-                <button type="submit" class="button button--primary">Знайти</button>
-            </form>
-        </search>
-    </header>
+    <!-- include: site-header.html -->
  
     <main id="main-content" class="page">
  
@@ -368,24 +335,7 @@
  
     </main>
  
-    <footer id="contacts" class="site-footer">
-        <h2 class="site-footer__title">Контактна інформація</h2>
- 
-        <address class="site-footer__contacts">
-            <p>Розробник: Левадний Яків, група ІН-41/1</p>
-            <p>Email: <a href="mailto:yakivlevadniy@gmail.com">yakivlevadniy@gmail.com</a></p>
-        </address>
- 
-        <nav class="site-footer__nav" aria-label="Навігація в підвалі">
-            <ul class="site-footer__list">
-                <li><a href="index.html" class="site-footer__link">Каталог</a></li>
-                <li><a href="about.html" class="site-footer__link">Про проєкт</a></li>
-                <li><a href="admin.html" class="site-footer__link">Адміністрування</a></li>
-            </ul>
-        </nav>
- 
-        <p class="site-footer__copy">&copy; 2026 Світ Подорожей. Усі права захищено.</p>
-    </footer>
+    <!-- include: site-footer.html -->
 </body>
 </html>
  
