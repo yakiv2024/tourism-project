@@ -15,6 +15,14 @@ export function showNotice(element, notice) {
     element.textContent = NOTICES[notice];
     element.hidden = false;
 }
+export function showNoticeText(element, text) {
+    element.textContent = text;
+    element.hidden = false;
+}
+export function hideNotice(element) {
+    element.textContent = '';
+    element.hidden = true;
+}
 export function clearNoticeParam() {
     const url = new URL(window.location.href);
     url.searchParams.delete(NOTICE_PARAM);

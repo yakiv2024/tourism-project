@@ -1,5 +1,6 @@
 import { requireElement } from './dom.js';
 import { formatFavoritesCount } from './format.js';
+import { toggleFavorite } from './favorites.js';
 export const CARD_ACTIONS = ['favorite', 'toggle-description', 'reset-filters'];
 export function isCardAction(value) {
     return CARD_ACTIONS.some((action) => action === value);
@@ -8,19 +9,14 @@ function findCard(button) {
     const card = button.closest('.card');
     return card instanceof HTMLElement ? card : null;
 }
-function toggleFavorite(button, card, favorites) {
+function pressFavorite(button, card, handlers) {
     const id = card.dataset.id;
     if (id === undefined) {
         return;
     }
-    const pressed = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!pressed));
-    if (pressed) {
-        favorites.delete(id);
-    }
-    else {
-        favorites.add(id);
-    }
+    const next = toggleFavorite(handlers.getFavorites(), id);
+    button.setAttribute('aria-pressed', String(next.has(id)));
+    handlers.onFavoritesChange(next);
 }
 function toggleDescription(button, card) {
     const description = requireElement('.card__description', HTMLParagraphElement, card);
@@ -34,13 +30,21 @@ function toggleDescription(button, card) {
 export function updateFavoritesCounter(counter, favorites) {
     counter.textContent = formatFavoritesCount(favorites.size);
 }
+export function syncFavoriteButtons(list, favorites) {
+    for (const card of list.querySelectorAll('.card[data-id]')) {
+        const id = card.dataset.id;
+        const button = card.querySelector('[data-action="favorite"]');
+        if (id !== undefined && button !== null) {
+            button.setAttribute('aria-pressed', String(favorites.has(id)));
+        }
+    }
+}
 function runAction(action, button, handlers) {
     switch (action) {
         case 'favorite': {
             const card = findCard(button);
             if (card !== null) {
-                toggleFavorite(button, card, handlers.favorites);
-                updateFavoritesCounter(handlers.counter, handlers.favorites);
+                pressFavorite(button, card, handlers);
             }
             break;
         }

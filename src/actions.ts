@@ -1,5 +1,6 @@
 import { requireElement } from './dom.js';
 import { formatFavoritesCount } from './format.js';
+import { toggleFavorite } from './favorites.js';
  
 // Дії в картках: перелік, тип-об'єднання, функція-перевірка і вичерпний switch.
 export const CARD_ACTIONS = ['favorite', 'toggle-description', 'reset-filters'] as const;
@@ -12,8 +13,8 @@ export function isCardAction(value: string | undefined): value is CardAction {
 }
  
 export interface CatalogHandlers {
-    counter: HTMLElement;
-    favorites: Set<string>;
+    getFavorites: () => ReadonlySet<string>;
+    onFavoritesChange: (favorites: ReadonlySet<string>) => void;
     onReset: () => void;
 }
  
@@ -23,18 +24,14 @@ function findCard(button: HTMLButtonElement): HTMLElement | null {
     return card instanceof HTMLElement ? card : null;
 }
  
-function toggleFavorite(button: HTMLButtonElement, card: HTMLElement, favorites: Set<string>): void {
+function pressFavorite(button: HTMLButtonElement, card: HTMLElement, handlers: CatalogHandlers): void {
     const id = card.dataset.id;
     if (id === undefined) {
         return;
     }
-    const pressed = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!pressed));
-    if (pressed) {
-        favorites.delete(id);
-    } else {
-        favorites.add(id);
-    }
+    const next = toggleFavorite(handlers.getFavorites(), id);
+    button.setAttribute('aria-pressed', String(next.has(id)));
+    handlers.onFavoritesChange(next);
 }
  
 function toggleDescription(button: HTMLButtonElement, card: HTMLElement): void {
@@ -51,13 +48,22 @@ export function updateFavoritesCounter(counter: HTMLElement, favorites: Readonly
     counter.textContent = formatFavoritesCount(favorites.size);
 }
  
+export function syncFavoriteButtons(list: HTMLElement, favorites: ReadonlySet<string>): void {
+    for (const card of list.querySelectorAll<HTMLElement>('.card[data-id]')) {
+        const id = card.dataset.id;
+        const button = card.querySelector('[data-action="favorite"]');
+        if (id !== undefined && button !== null) {
+            button.setAttribute('aria-pressed', String(favorites.has(id)));
+        }
+    }
+}
+ 
 function runAction(action: CardAction, button: HTMLButtonElement, handlers: CatalogHandlers): void {
     switch (action) {
         case 'favorite': {
             const card = findCard(button);
             if (card !== null) {
-                toggleFavorite(button, card, handlers.favorites);
-                updateFavoritesCounter(handlers.counter, handlers.favorites);
+                pressFavorite(button, card, handlers);
             }
             break;
         }

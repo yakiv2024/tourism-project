@@ -22,6 +22,16 @@ export function showNotice(element: HTMLElement, notice: Notice): void {
     element.hidden = false;
 }
  
+export function showNoticeText(element: HTMLElement, text: string): void {
+    element.textContent = text;
+    element.hidden = false;
+}
+ 
+export function hideNotice(element: HTMLElement): void {
+    element.textContent = '';
+    element.hidden = true;
+}
+ 
 export function clearNoticeParam(): void {
     const url = new URL(window.location.href);
     url.searchParams.delete(NOTICE_PARAM);

@@ -1,7 +1,7 @@
 import type { CatalogQuery } from './types/catalog-query.js';
 import { DEFAULT_QUERY } from './types/catalog-query.js';
 import { requireElement } from './dom.js';
-import { createCatalogClickHandler, updateFavoritesCounter } from './actions.js';
+import { createCatalogClickHandler, syncFavoriteButtons, updateFavoritesCounter } from './actions.js';
 import { buildCatalogHref, readCatalogQuery } from './catalog-query.js';
 import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { debounce } from './debounce.js';
@@ -11,7 +11,10 @@ import { readDataSource } from './config.js';
 import { createLatestRequest } from './latest-request.js';
 import { loadCatalog } from './catalog-loader.js';
 import type { CatalogView } from './catalog-view.js';
-import { showNoticeFromUrl } from './notice.js';
+import { hideNotice, showNoticeFromUrl, showNoticeText } from './notice.js';
+import { STORAGE_FAILED_MESSAGE } from './favorites.js';
+import { watchFavorites } from './favorites-sync.js';
+import { getLocalStorage, loadFavorites, saveFavorites } from './storage.js';
  
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
@@ -34,7 +37,8 @@ const service = createService(
     readMockOptions(window.location.search),
 );
 const nextSignal = createLatestRequest();
-const favorites = new Set<string>();
+const storage = getLocalStorage();
+let favorites = loadFavorites(storage);
 const view: CatalogView = {
     list,
     template,
@@ -127,11 +131,27 @@ retryButton.addEventListener('click', () => {
     void show(false);
 });
  
+function applyFavorites(next: ReadonlySet<string>): void {
+    favorites = next;
+    view.favorites = next;
+    updateFavoritesCounter(counter, next);
+    syncFavoriteButtons(list, next);
+}
+ 
 list.addEventListener('click', createCatalogClickHandler(list, {
-    counter,
-    favorites,
+    getFavorites: () => favorites,
+    onFavoritesChange: (next) => {
+        applyFavorites(next);
+        if (saveFavorites(storage, next)) {
+            hideNotice(notice);
+        } else {
+            showNoticeText(notice, STORAGE_FAILED_MESSAGE);
+        }
+    },
     onReset: () => form.reset(),
 }));
+ 
+watchFavorites(applyFavorites);
  
 updateFavoritesCounter(counter, favorites);
 void show(false);

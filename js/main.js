@@ -1,6 +1,6 @@
 import { DEFAULT_QUERY } from './types/catalog-query.js';
 import { requireElement } from './dom.js';
-import { createCatalogClickHandler, updateFavoritesCounter } from './actions.js';
+import { createCatalogClickHandler, syncFavoriteButtons, updateFavoritesCounter } from './actions.js';
 import { buildCatalogHref, readCatalogQuery } from './catalog-query.js';
 import { fillFilterForm, readQueryFromForm } from './filter-form.js';
 import { debounce } from './debounce.js';
@@ -9,7 +9,10 @@ import { createService } from './create-service.js';
 import { readDataSource } from './config.js';
 import { createLatestRequest } from './latest-request.js';
 import { loadCatalog } from './catalog-loader.js';
-import { showNoticeFromUrl } from './notice.js';
+import { hideNotice, showNoticeFromUrl, showNoticeText } from './notice.js';
+import { STORAGE_FAILED_MESSAGE } from './favorites.js';
+import { watchFavorites } from './favorites-sync.js';
+import { getLocalStorage, loadFavorites, saveFavorites } from './storage.js';
 const form = requireElement('.filters', HTMLFormElement);
 const list = requireElement('.catalog__list', HTMLUListElement);
 const template = requireElement('#card-template', HTMLTemplateElement);
@@ -27,7 +30,8 @@ const pagination = requireElement('#pagination', HTMLElement);
 const heading = requireElement('#catalog-title', HTMLHeadingElement);
 const service = createService(readDataSource(new URL(window.location.href)), readMockOptions(window.location.search));
 const nextSignal = createLatestRequest();
-const favorites = new Set();
+const storage = getLocalStorage();
+let favorites = loadFavorites(storage);
 const view = {
     list,
     template,
@@ -107,11 +111,26 @@ window.addEventListener('popstate', () => {
 retryButton.addEventListener('click', () => {
     void show(false);
 });
+function applyFavorites(next) {
+    favorites = next;
+    view.favorites = next;
+    updateFavoritesCounter(counter, next);
+    syncFavoriteButtons(list, next);
+}
 list.addEventListener('click', createCatalogClickHandler(list, {
-    counter,
-    favorites,
+    getFavorites: () => favorites,
+    onFavoritesChange: (next) => {
+        applyFavorites(next);
+        if (saveFavorites(storage, next)) {
+            hideNotice(notice);
+        }
+        else {
+            showNoticeText(notice, STORAGE_FAILED_MESSAGE);
+        }
+    },
     onReset: () => form.reset(),
 }));
+watchFavorites(applyFavorites);
 updateFavoritesCounter(counter, favorites);
 void show(false);
 //# sourceMappingURL=main.js.map
