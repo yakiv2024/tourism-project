@@ -1,4 +1,4 @@
-import { SITE_URL, shortenDescription, toAbsoluteUrl } from './page-meta.js';
+import { shortenDescription, toAbsoluteUrl } from './page-meta.js';
 const JSON_LD_ID = 'destination-json-ld';
 export function createDestinationJsonLd(item) {
     return {
@@ -8,11 +8,6 @@ export function createDestinationJsonLd(item) {
         description: shortenDescription(item.description, 300),
         url: toAbsoluteUrl(`details.html?id=${encodeURIComponent(item.id)}`),
         image: toAbsoluteUrl(`images/og/${encodeURIComponent(item.id)}.jpg`),
-        isPartOf: {
-            '@type': 'WebSite',
-            name: 'Світ Подорожей',
-            url: SITE_URL,
-        },
     };
 }
 export function updateJsonLd(item) {
