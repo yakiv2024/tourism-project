@@ -5,16 +5,21 @@
   "type": "module",
   "description": "Каталог туристичних напрямків «Світ Подорожей»",
   "scripts": {
-    "build": "tsc",
-    "css": "node scripts/minify-css.mjs",
-    "watch": "tsc --watch",
+    "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
     "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",
     "api": "json-server api/db.json --port 3000"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "jsdom": "^31.3.0",
     "json-server": "1.0.0-beta.15",
-    "typescript": "^7.0.2"
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
  
