@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /tourism-project/
+Disallow: /tourism-project/admin.html
+Disallow: /tourism-project/admin-edit.html
+ 
+Sitemap: https://yakiv2024.github.io/tourism-project/sitemap.xml
+ 
