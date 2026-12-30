@@ -2,6 +2,7 @@ import { createCard } from './card.js';
 import { requireElement } from './dom.js';
 import { SQUARE_SIZES, WIDE_SIZES, buildSquareSrcset, buildWideSrcset, hasResponsiveImages, } from './image-sources.js';
 import { formatAvailability, formatCategory, formatDate, formatMonth, formatPrecipitation, formatPrice, formatTemperature, } from './format.js';
+import { setTransitionName } from './motion.js';
 function createSpecRow(term, value) {
     const row = document.createElement('div');
     row.className = 'specs__row';
@@ -65,6 +66,7 @@ export function createDetails(item, template) {
         image.src = item.image;
     }
     image.alt = item.imageAlt;
+    setTransitionName(image, item.id);
     requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
     requireElement('.specs', HTMLDListElement, article).append(createSpecRow('Регіон', formatCategory(item.category)), createSpecRow('Денний бюджет', createPrice(item.price)), createSpecRow('Найкращий сезон', formatMonth(item.bestMonth)), createSpecRow('Статус', formatAvailability(item.inStock)), createSpecRow('Код напрямку', item.itemCode ?? '–'), createSpecRow('Додано до каталогу', createDate(item.addedAt)));
     requireElement('.destination__description', HTMLParagraphElement, article).textContent = item.description;

@@ -9,6 +9,10 @@
  
 @layer reset, base, components, utilities;
  
+@view-transition {
+    navigation: auto;
+}
+ 
 /* 1. Скидання стандартних стилів */
 @layer reset {
     *, *::before, *::after {

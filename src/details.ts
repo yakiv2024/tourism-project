@@ -19,6 +19,7 @@ import {
     formatPrice,
     formatTemperature,
 } from './format.js';
+import { setTransitionName } from './motion.js';
  
 function createSpecRow(term: string, value: string | Node): HTMLDivElement {
     const row = document.createElement('div');
@@ -88,6 +89,7 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
         image.src = item.image;
     }
     image.alt = item.imageAlt;
+    setTransitionName(image, item.id);
     requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
  
     requireElement('.specs', HTMLDListElement, article).append(

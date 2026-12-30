@@ -16,6 +16,7 @@ import {
     hasResponsiveImages,
 } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
+import { setTransitionName } from './motion.js';
  
 export interface CardOptions {
     query?: string;
@@ -69,6 +70,7 @@ export function createCard(
     }
     image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
     image.alt = item.imageAlt;
+    setTransitionName(image, item.id);
  
     const description = requireElement('.card__description', HTMLParagraphElement, card);
     description.id = descriptionId;

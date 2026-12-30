@@ -2,6 +2,7 @@ import { buildDetailsUrl, formatAvailability, formatCategory, formatDate, format
 import { requireElement } from './dom.js';
 import { CARD_IMAGE_HEIGHT, CARD_IMAGE_WIDTH, CARD_SIZES, buildSrcset, hasResponsiveImages, } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
+import { setTransitionName } from './motion.js';
 const PRIORITY_CARDS = 2;
 const MAX_STAGGER_INDEX = 8;
 export function createCard(item, template, options = {}) {
@@ -32,6 +33,7 @@ export function createCard(item, template, options = {}) {
     }
     image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
     image.alt = item.imageAlt;
+    setTransitionName(image, item.id);
     const description = requireElement('.card__description', HTMLParagraphElement, card);
     description.id = descriptionId;
     description.textContent = item.description;
