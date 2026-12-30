@@ -20,6 +20,23 @@
  
     <p id="favorites-counter" class="favorites-counter" aria-live="polite">У вибраному 0 напрямків</p>
  
+    <fieldset id="theme-switch" class="theme-switch">
+        <legend class="theme-switch__legend">Тема</legend>
+        <label class="theme-switch__option">
+            <input type="radio" name="theme" value="system" class="theme-switch__input" checked>
+            <span class="theme-switch__label">Як у системі</span>
+        </label>
+        <label class="theme-switch__option">
+            <input type="radio" name="theme" value="light" class="theme-switch__input">
+            <span class="theme-switch__label">Світла</span>
+        </label>
+        <label class="theme-switch__option">
+            <input type="radio" name="theme" value="dark" class="theme-switch__input">
+            <span class="theme-switch__label">Темна</span>
+        </label>
+    </fieldset>
+    <p id="theme-status" class="theme-switch__status" role="status" hidden></p>
+ 
     <search class="site-search">
         <form action="index.html" method="get" role="search" class="site-search__form">
             <label for="search" class="site-search__label">Пошук напрямку</label>

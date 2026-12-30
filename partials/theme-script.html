@@ -1,2 +1,12 @@
+<script>
+    try {
+        const theme = localStorage.getItem('tourism-project:theme:v1');
+        if (theme === 'light' || theme === 'dark') {
+            document.documentElement.dataset.theme = theme;
+        }
+    } catch {
+        document.documentElement.removeAttribute('data-theme');
+    }
+</script>
 <script type="module" src="/src/site.ts"></script>
  
