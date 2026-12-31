@@ -3,10 +3,14 @@ import type { Plugin } from 'vite';
 
 const INLINE_SCRIPT = /<script>([\s\S]*?)<\/script>/g;
 
+function normalizeNewlines(text: string): string {
+    return text.replace(/\r\n?/g, '\n');
+}
+
 export function hashInlineScripts(html: string): string[] {
     return [...html.matchAll(INLINE_SCRIPT)].map(([, code]) => {
         const digest = createHash('sha256')
-            .update(code ?? '')
+            .update(normalizeNewlines(code ?? ''))
             .digest('base64');
         return `'sha256-${digest}'`;
     });

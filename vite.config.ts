@@ -5,7 +5,7 @@ import { htmlPartials } from './html-partials.js';
 import { API_BASE_URL } from './src/config.js';
 
 export default defineConfig({
-    base: './',
+    base: '/tourism-project/',
     plugins: [
         htmlPartials(resolve(import.meta.dirname, 'partials')),
         contentSecurityPolicy(new URL(API_BASE_URL).origin),
@@ -19,6 +19,7 @@ export default defineConfig({
                 details: 'details.html',
                 admin: 'admin.html',
                 adminEdit: 'admin-edit.html',
+                notFound: '404.html',
             },
         },
     },
@@ -44,6 +45,8 @@ export default defineConfig({
                 'src/retry.ts',
                 'src/delay.ts',
                 'src/errors.ts',
+                'src/safe-url.ts',
+                'src/coordinates.ts',
             ],
             thresholds: {
                 lines: 80,

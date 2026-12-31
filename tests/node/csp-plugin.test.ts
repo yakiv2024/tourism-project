@@ -24,6 +24,12 @@ describe('hashInlineScripts', () => {
         expect(compact).not.toBe(spaced);
     });
 
+    it('дає однаковий хеш для переносів рядків CRLF і LF', () => {
+        const unix = hashInlineScripts('<script>\n    a();\n    b();\n</script>');
+        const windows = hashInlineScripts('<script>\r\n    a();\r\n    b();\r\n</script>');
+        expect(windows).toEqual(unix);
+    });
+
     it('повертає порожній масив для сторінки без вбудованих скриптів', () => {
         const html =
             '<html><head><script type="module" src="/src/main.ts"></script></head><body></body></html>';
