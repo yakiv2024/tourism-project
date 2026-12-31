@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
-
+ 
 export default defineConfig([
     globalIgnores(['dist', 'coverage']),
     js.configs.recommended,
@@ -21,6 +21,31 @@ export default defineConfig([
             eqeqeq: ['error', 'always'],
             'no-console': ['error', { allow: ['error', 'warn'] }],
             '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+            'no-eval': 'error',
+            'no-new-func': 'error',
+            '@typescript-eslint/no-implied-eval': 'error',
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        'AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]',
+                    message:
+                        'Запис у innerHTML та outerHTML заборонений: використовуйте textContent або createElement.',
+                },
+                {
+                    selector:
+                        'CallExpression[callee.property.name=/^(insertAdjacentHTML|write|writeln)$/]',
+                    message:
+                        'insertAdjacentHTML, document.write і document.writeln заборонені: створюйте вузли через DOM API.',
+                },
+            ],
+        },
+    },
+    {
+        name: 'tests і scripts: фікстури з літералів та Node-скрипти без DOM, process.stdout.write дозволений',
+        files: ['tests/**/*.ts', 'scripts/**/*.mjs'],
+        rules: {
+            'no-restricted-syntax': 'off',
         },
     },
     {
@@ -43,3 +68,4 @@ export default defineConfig([
     },
     prettier,
 ]);
+ 
