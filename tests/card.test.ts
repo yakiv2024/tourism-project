@@ -57,8 +57,14 @@ describe('createCard', () => {
     it('для чужого зображення бере мініатюру й не задає srcset', () => {
         const item = makeDestination({ image: 'custom.png', imageSmall: 'small.png' });
         const image = createCard(item, createCardTemplate()).querySelector('.card__image');
-        expect(image?.getAttribute('src')).toBe('small.png');
+        expect(image?.getAttribute('src')).toBe(new URL('small.png', document.baseURI).href);
         expect(image?.hasAttribute('srcset')).toBe(false);
+    });
+
+    it('не задає src, якщо адреса зображення небезпечна', () => {
+        const item = makeDestination({ image: 'custom.png', imageSmall: 'javascript:alert(1)' });
+        const image = createCard(item, createCardTemplate()).querySelector('.card__image');
+        expect(image?.hasAttribute('src')).toBe(false);
     });
 
     it.each([

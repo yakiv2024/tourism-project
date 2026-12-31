@@ -17,6 +17,7 @@ import {
 } from './image-sources.js';
 import { createHighlightedText } from './highlight.js';
 import { setTransitionName } from './motion.js';
+import { setImageSource } from './safe-image.js';
 
 export interface CardOptions {
     query?: string;
@@ -70,7 +71,7 @@ export function createCard(
     if (prioritized) {
         image.setAttribute('fetchpriority', 'high');
     }
-    image.src = hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall;
+    setImageSource(image, hasResponsiveImages(item.id, item.image) ? item.image : item.imageSmall);
     image.alt = item.imageAlt;
     setTransitionName(image, item.id);
 

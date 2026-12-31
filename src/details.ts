@@ -20,6 +20,7 @@ import {
     formatTemperature,
 } from './format.js';
 import { setTransitionName } from './motion.js';
+import { setImageSource } from './safe-image.js';
 import { setupClimateFilter } from './climate-highlight.js';
 
 function createSpecRow(term: string, value: string | Node): HTMLDivElement {
@@ -81,13 +82,13 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
         const square = requireElement('.destination__source-square', HTMLSourceElement, article);
         square.srcset = buildSquareSrcset(item.id);
         square.sizes = SQUARE_SIZES;
-        image.src = `images/${encodeURIComponent(item.id)}-square-720.webp`;
+        setImageSource(image, `images/${encodeURIComponent(item.id)}-square-720.webp`);
     } else {
         article.querySelector('.destination__source-wide')?.remove();
         article.querySelector('.destination__source-square')?.remove();
         image.removeAttribute('width');
         image.removeAttribute('height');
-        image.src = item.image;
+        setImageSource(image, item.image);
     }
     image.alt = item.imageAlt;
     setTransitionName(image, item.id);
