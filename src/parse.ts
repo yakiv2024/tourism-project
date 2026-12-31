@@ -54,7 +54,10 @@ export function isDestination(value: unknown): value is Destination {
         isString(value.imageSmall) &&
         isString(value.imageAlt) &&
         isString(value.description) &&
-        isArrayOf(value.climate, isClimateRow)
+        isArrayOf(value.climate, isClimateRow) &&
+        (value.mapUrl === undefined || isString(value.mapUrl)) &&
+        (value.latitude === undefined || isNumber(value.latitude)) &&
+        (value.longitude === undefined || isNumber(value.longitude))
     );
 }
 

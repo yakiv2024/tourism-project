@@ -12,5 +12,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["vite.config.ts", "html-partials.ts", "tests/node"]
+  "include": ["vite.config.ts", "html-partials.ts", "csp-plugin.ts", "tests/node"]
 }

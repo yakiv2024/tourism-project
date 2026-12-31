@@ -21,6 +21,8 @@ import {
 } from './format.js';
 import { setTransitionName } from './motion.js';
 import { setImageSource } from './safe-image.js';
+import { createMapLink } from './map-link.js';
+import { formatCoordinates, readCoordinates } from './coordinates.js';
 import { setupClimateFilter } from './climate-highlight.js';
 
 function createSpecRow(term: string, value: string | Node): HTMLDivElement {
@@ -94,7 +96,8 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
     setTransitionName(image, item.id);
     requireElement('.destination__caption', HTMLElement, article).textContent = item.imageAlt;
 
-    requireElement('.specs', HTMLDListElement, article).append(
+    const specs = requireElement('.specs', HTMLDListElement, article);
+    specs.append(
         createSpecRow('Регіон', formatCategory(item.category)),
         createSpecRow('Денний бюджет', createPrice(item.price)),
         createSpecRow('Найкращий сезон', formatMonth(item.bestMonth)),
@@ -102,6 +105,15 @@ export function createDetails(item: Destination, template: HTMLTemplateElement):
         createSpecRow('Код напрямку', item.itemCode ?? '–'),
         createSpecRow('Додано до каталогу', createDate(item.addedAt)),
     );
+
+    const coordinates = readCoordinates(item);
+    if (coordinates !== null) {
+        specs.append(createSpecRow('Координати', formatCoordinates(coordinates)));
+    }
+    const mapLink = createMapLink(item.mapUrl, document.baseURI, 'Показати на карті');
+    if (mapLink !== null) {
+        specs.append(createSpecRow('Карта', mapLink));
+    }
 
     requireElement('.destination__description', HTMLParagraphElement, article).textContent =
         item.description;

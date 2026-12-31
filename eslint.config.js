@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
- 
+
 export default defineConfig([
     globalIgnores(['dist', 'coverage']),
     js.configs.recommended,
@@ -56,7 +56,7 @@ export default defineConfig([
         },
     },
     {
-        files: ['vite.config.ts', 'html-partials.ts', 'tests/node/**/*.ts'],
+        files: ['vite.config.ts', 'html-partials.ts', 'csp-plugin.ts', 'tests/node/**/*.ts'],
         languageOptions: {
             globals: globals.node,
             parserOptions: {
@@ -68,4 +68,3 @@ export default defineConfig([
     },
     prettier,
 ]);
- 

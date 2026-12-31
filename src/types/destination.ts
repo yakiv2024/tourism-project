@@ -34,6 +34,9 @@ export interface Destination {
     imageAlt: string;
     description: string;
     climate: readonly ClimateRow[];
+    mapUrl?: string;
+    latitude?: number;
+    longitude?: number;
 }
 
 // Новий напрямок ще не має ідентифікатора, тому тип будується з моделі.

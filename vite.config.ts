@@ -1,10 +1,15 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { contentSecurityPolicy } from './csp-plugin.js';
 import { htmlPartials } from './html-partials.js';
+import { API_BASE_URL } from './src/config.js';
 
 export default defineConfig({
     base: './',
-    plugins: [htmlPartials(resolve(import.meta.dirname, 'partials'))],
+    plugins: [
+        htmlPartials(resolve(import.meta.dirname, 'partials')),
+        contentSecurityPolicy(new URL(API_BASE_URL).origin),
+    ],
     build: {
         cssTarget: 'esnext',
         rolldownOptions: {
